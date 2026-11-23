@@ -327,6 +327,7 @@ header {
     font-size: 12px;
 }
 
+#auth-modal #login-error,
 #auth-modal #register-error {
     text-align: center;
 }

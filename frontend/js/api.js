@@ -43,13 +43,6 @@ async function resendEmailVerification(email) {
         })
     });
 
-    if (!response.ok) {
-        const responseData = await response.json();
-        const error = new Error(responseData.detail || 'Registration failed');
-        error.status = response.status;
-        throw error;
-    }
-
     return response;
 }
 
@@ -69,6 +62,7 @@ async function loginUser(email, password) {
 }
 
 export { 
-    registerUser, resendEmailVerification,
+    registerUser, 
+    resendEmailVerification,
     loginUser 
  }; 

@@ -1,5 +1,6 @@
 import { 
-    registerUser, resendEmailVerification,
+    registerUser, 
+    resendEmailVerification,
     loginUser
  } from '../js/api.js';
 
@@ -7,17 +8,18 @@ import {
 const registerForm = document.getElementById('register-form');
 const authForm = document.getElementById('auth-form');
 
-const resendButton = document.querySelector('.resend-email-btn')
-const loginResendEmailButton = document.getElementById('login-resend-email-btn')
+const registerResendButton = document.getElementById('register-resend-email-btn')
+const loginResendButton = document.getElementById('login-resend-email-btn')
 
 const registerError = document.getElementById('register-error');
 const loginError = document.getElementById('login-error')
 
 const checkEmailWindow = document.querySelector('.check-email')
-const errorText = document.getElementById('resend-email-status-text')
+const resendErrorText = document.getElementById('resend-email-status-text')
 
 
 let registeredEmail = '';
+let pendingVerificationEmail = '';
 
 
 function validateForm(form) {
@@ -46,6 +48,46 @@ function validateForm(form) {
     });
 
     return isValid;
+}
+
+
+async function resendVerificationEmail(email, statusElement, button) {
+    if (!email) {
+        statusElement.textContent = 'Email не найден';
+        return;
+    }
+
+    button.disabled = true;
+    statusElement.textContent = 'Отправляем письмо...';
+
+    try {
+        const response = await resendEmailVerification(email);
+        const responseData = await response.json();
+
+        if (response.status === 409 && responseData.detail === 'email is already verified') {
+            statusElement.textContent = 'Аккаунт уже подтвержден';
+            return;
+        }
+
+        if (response.status === 429 && responseData.detail === 'Please wait before requesting another email') {
+            statusElement.textContent = 'Подождите перед повторной отправкой';
+            return;
+        }
+
+        if (!response.ok) {
+            statusElement.textContent = 'Ошибка сервера, попробуйте позже';
+            console.error(responseData);
+            return;
+        }
+
+        statusElement.textContent = 'Письмо отправлено';
+
+    } catch (error) {
+        console.error(error);
+        statusElement.textContent = 'Не удалось отправить письмо';
+    } finally {
+        button.disabled = false;
+    }
 }
 
 
@@ -86,41 +128,11 @@ registerForm.addEventListener('submit', async event => {
     registeredEmail = email;
 });
 
-
-resendButton.addEventListener('click', async event => {    
-    try {
-        const response = await resendEmailVerification(registeredEmail);
-
-        const responseData = await response.json();
-
-        if (response.status === 409 && responseData['detail'] === 'email is already verified') {
-            errorText.textContent = 'Аккаунт уже подтвержден';
-            return
-        }
-
-        if (response.status === 429 && responseData['detail'] === 'Please wait before requesting another email') {
-            errorText.textContent = 'Нельзя отправлять много запросов';
-            return
-        }
-
-        if (!response.ok) {
-            errorText.textContent = 'Ошибка сервера, попробуйте позже';
-            
-            throw new Error(`Error: ${response.status}\nDetail: ${responseData['detail']}`);
-        }
-
-        errorText.textContent = 'Письмо отправлено';
-    }
-    catch (error) {
-        console.error(error.message);
-        return
-    }
-
-})
-
-
 authForm.addEventListener('submit', async event => {
     event.preventDefault();
+
+    loginError.textContent = '';
+    loginResendButton.hidden = true;
 
     const formData = new FormData(authForm);
 
@@ -133,35 +145,44 @@ authForm.addEventListener('submit', async event => {
 
         if (response.status === 404 && responseData.detail === 'User does not exist') {
             loginError.textContent = 'Пользователь не зарегистрирован';
+            return;
         }
         if (response.status === 401 && responseData.detail === 'password is incorrect') {
             loginError.textContent = 'Неверный пароль';
+            return;
         }
         if (response.status === 403 && responseData.detail === 'account is deleted') {
             loginError.textContent = 'Аккаунт удален';
+            return;
         }
         if (response.status === 403 && responseData.detail === 'email is not verified') {
             loginError.textContent = 'Аккаунт не подтвержден';
 
-            loginResendEmailButton.hidden = false;
+            pendingVerificationEmail = email;
+            loginResendButton.hidden = false;
+
+            return;
         }
+        if (!response.ok) {
+            loginError.textContent = 'Ошибка сервера, попробуйте позже';
+            return;
+        }
+
+        localStorage.setItem('access_token', responseData.access_token);
+        localStorage.setItem('refresh_token', responseData.refresh_token);
+
+        document.getElementById('auth-modal').close();
+
+        authForm.reset();
+        loginResendEmailButton.hidden = true;
+        loginError.textContent = '';
+
+        window.location.reload();
     }
     catch (error) {
         console.error(error.message);
         loginError.textContent = 'Ошибка сервера';
-        return;
     }
-
-    localStorage.setItem('access_token', responseData.access_token);
-    localStorage.setItem('refresh_token', responseData.refresh_token);
-
-    document.getElementById('auth-modal').close();
-
-    authForm.reset();
-    loginResendEmailButton.hidden = true;
-    loginError.textContent = '';
-
-    window.location.reload();
 });
 
 
@@ -177,3 +198,19 @@ authForm.addEventListener('submit', async event => {
         }
     });
 })
+
+registerResendButton.addEventListener('click', async () => {
+    await resendVerificationEmail(
+        registeredEmail,
+        resendErrorText,
+        registerResendButton
+    );
+});
+
+loginResendButton.addEventListener('click', async () => {
+    await resendVerificationEmail(
+        pendingVerificationEmail,
+        loginError,
+        loginResendButton
+    );
+});
