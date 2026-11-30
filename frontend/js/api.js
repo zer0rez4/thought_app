@@ -61,8 +61,10 @@ async function loginUser(email, password) {
     return response;
 }
 
+
 export { 
     registerUser, 
     resendEmailVerification,
-    loginUser 
+    loginUser,
+    refreshTokens
  }; 

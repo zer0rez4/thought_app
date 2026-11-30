@@ -28,25 +28,46 @@ const changeAuthButton = document.querySelectorAll('.change-auth-btn');
 // =======================
 // AUTH STATUS CHECK
 // =======================
+// =======================
+// AUTH STATUS CHECK
+// =======================
+
 checkAuthStatus();
 
-function checkAuthStatus() {
+async function checkAuthStatus() {
     const accessToken = localStorage.getItem('access_token');
-    const accountBtn = document.getElementById('account-btn');
 
     if (accessToken) {
-        // ДОЛЖЕН ОТКРЫВАТЬСЯ ПРОФИЛЬ
-        accountBtn.onclick = logoutUser;
-        
-    } else {
-        accountBtn.onclick = () => {
-            if (registerWrapper.hidden === true && authWrapper.hidden === true) {
-                authWrapper.hidden = false;
-                registerWrapper.hidden = true;
+        try {
+            const response = await fetch('http://127.0.0.1:8000/users/me', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                }
+            });
+
+            if (response.ok) {
+                // ротация access токена
+                accountButton.onclick = () => {
+                    window.location.href = './profile.html';
+                };
+
+                return;
             }
-            dialog.showModal();
-        };
+
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+
+        } catch (error) {
+            console.error(error);
+        }
     }
+
+    accountButton.onclick = () => {
+        authWrapper.hidden = false;
+        registerWrapper.hidden = true;
+        dialog.showModal();
+    };
 }
 
 // =======================

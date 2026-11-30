@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль | THOUGHTS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1 id="logo-name">
+                <a href="./index.html">THOUGHTS</a>
+            </h1>
+        </div>
+
+        <div class="profile-header-actions">
+            <a href="./index.html">
+                <button id="back-btn" type="button">
+                    На главную
+                </button>
+            </a>
+        </div>
+    </header>
+
+    <main class="profile-page">
+
+        <section class="profile-card">
+
+            <div class="profile-avatar">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="40"
+                    height="40"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <circle cx="12" cy="8" r="5"/>
+                    <path d="M20 21a8 8 0 0 0-16 0"/>
+                </svg>
+            </div>
+
+            <div class="profile-info">
+                <h2 id="profile-username">Username</h2>
+                <p id="profile-email">email@example.com</p>
+            </div>
+
+        </section>
+
+        <section class="profile-actions">
+
+            <h2>Аккаунт</h2>
+
+            <button type="button" id="my-thoughts-btn">
+                Мои мысли
+            </button>
+
+            <button type="button" id="create-thought-btn">
+                Создать мысль
+            </button>
+
+        </section>
+
+        <section class="profile-settings">
+
+            <h2>Настройки</h2>
+
+            <button type="button" id="logout-btn">
+                Выйти из аккаунта
+            </button>
+
+        </section>
+
+    </main>
+
+    <footer></footer>
+
+    <script type="module" src="js/profile.js"></script>
+
+</body>
+</html>
