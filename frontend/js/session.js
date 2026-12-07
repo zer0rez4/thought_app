@@ -86,7 +86,7 @@ async function authorizedFetch(url, options = {}) {
         updated = await refreshPromise;
     } catch (error) {
         console.error('Не удалось обновить сессию:', error);
-        return response;
+        throw error;
     }
 
     if (!updated) {

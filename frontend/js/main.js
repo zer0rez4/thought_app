@@ -1,4 +1,5 @@
 import '../js/auth.js'
+import { authorizedFetch } from './session.js';
 
 // =======================
 // DOM ELEMENTS
@@ -25,50 +26,38 @@ const dialog = document.getElementById('auth-modal');
 const closeButton = document.querySelectorAll('.close-btn');
 const changeAuthButton = document.querySelectorAll('.change-auth-btn');
 
-// =======================
-// AUTH STATUS CHECK
-// =======================
-// =======================
-// AUTH STATUS CHECK
-// =======================
+// ======================
+// ACCOUNT BUTTON
+// ======================
 
-checkAuthStatus();
+accountButton.addEventListener('click', async () => {
+    accountButton.disabled = true;
 
-async function checkAuthStatus() {
-    const accessToken = localStorage.getItem('access_token');
+    try {
+        const response = await authorizedFetch(
+            'http://127.0.0.1:8000/users/me'
+        );
 
-    if (accessToken) {
-        try {
-            const response = await fetch('http://127.0.0.1:8000/users/me', {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${accessToken}`
-                }
-            });
-
-            if (response.ok) {
-                // ротация access токена
-                accountButton.onclick = () => {
-                    window.location.href = './profile.html';
-                };
-
-                return;
-            }
-
-            localStorage.removeItem('access_token');
-            localStorage.removeItem('refresh_token');
-
-        } catch (error) {
-            console.error(error);
+        if (response.ok) {
+            window.location.href = './profile.html';
+            return;
         }
-    }
 
-    accountButton.onclick = () => {
-        authWrapper.hidden = false;
-        registerWrapper.hidden = true;
-        dialog.showModal();
-    };
-}
+        if (response.status === 401) {
+            authWrapper.hidden = false;
+            registerWrapper.hidden = true;
+            dialog.showModal();
+            return;
+        }
+
+        console.error(response.status);
+    } catch (error) {
+        console.error(error)
+    } finally {
+        accountButton.disabled = false;
+    }
+});
+
 
 // =======================
 // RANDOM THOUGHT

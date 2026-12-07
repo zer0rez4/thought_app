@@ -59,31 +59,37 @@ async function resendVerificationEmail(email, statusElement, button) {
 
     button.disabled = true;
     statusElement.textContent = 'Отправляем письмо...';
+    statusElement.style.color = '#22C55E'
 
     try {
         const response = await resendEmailVerification(email);
         const responseData = await response.json();
 
         if (response.status === 409 && responseData.detail === 'email is already verified') {
+            statusElement.style.color = '#EF4444'
             statusElement.textContent = 'Аккаунт уже подтвержден';
             return;
         }
 
         if (response.status === 429 && responseData.detail === 'Please wait before requesting another email') {
+            statusElement.style.color = '#EF4444'
             statusElement.textContent = 'Подождите перед повторной отправкой';
             return;
         }
 
         if (!response.ok) {
+            statusElement.style.color = '#EF4444'
             statusElement.textContent = 'Ошибка сервера, попробуйте позже';
             console.error(responseData);
             return;
         }
 
         statusElement.textContent = 'Письмо отправлено';
+        statusElement.style.color = '#22C55E'
 
     } catch (error) {
         console.error(error);
+        statusElement.style.color = '#EF4444'
         statusElement.textContent = 'Не удалось отправить письмо';
     } finally {
         button.disabled = false;
