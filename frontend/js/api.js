@@ -16,6 +16,21 @@ function getAuthHeaders() {
 }
 
 
+async function refreshTokens(refreshToken) {
+    const response = await fetch(`${API_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            refresh_token: refreshToken
+        })
+    });
+
+    return response;
+}
+
+
 async function registerUser(name, email, password) {
     const response = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
