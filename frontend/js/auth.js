@@ -114,7 +114,7 @@ registerForm.addEventListener('submit', async event => {
         if (response.status === 409 && responseData['detail'] === 'User already exists') {
             registerError.textContent = 'Аккаунт с этой почтой уже существует';
             
-            return
+            return;
         }
 
         if (!response.ok) {
@@ -128,7 +128,7 @@ registerForm.addEventListener('submit', async event => {
     }
     catch (error) {
         console.error(error.message);
-        return
+        return;
     }
 
     registeredEmail = email;

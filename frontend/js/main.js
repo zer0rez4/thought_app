@@ -1,4 +1,5 @@
-import '../js/auth.js'
+import './auth.js'
+import './thoughts.js';
 import { authorizedFetch } from './session.js';
 
 // =======================
@@ -22,9 +23,12 @@ const thoughtAuthor = document.getElementById('author-name');
 const registerWrapper = document.querySelector('.register');
 const authWrapper = document.querySelector('.authorisation');
 
-const dialog = document.getElementById('auth-modal');
-const closeButton = document.querySelectorAll('.close-btn');
+const authDialog = document.getElementById('auth-modal');
+const authCloseButtons = document.querySelectorAll('#auth-modal .close-btn');
 const changeAuthButton = document.querySelectorAll('.change-auth-btn');
+
+const createThoughtDialog = document.getElementById('thought-create-modal');
+const thoughtCloseButton = document.querySelector('#thought-create-modal .close-btn');
 
 // ======================
 // ACCOUNT BUTTON
@@ -46,7 +50,14 @@ accountButton.addEventListener('click', async () => {
         if (response.status === 401) {
             authWrapper.hidden = false;
             registerWrapper.hidden = true;
-            dialog.showModal();
+            authDialog.showModal();
+            return;
+        }
+
+        if (response.status === 404) {
+            authWrapper.hidden = true;
+            registerWrapper.hidden = false;
+            authDialog.showModal();
             return;
         }
 
@@ -126,13 +137,13 @@ thoughtButton.addEventListener('click', () => {
 // =======================
 
 // будет нормальная обратока
-[searchButton, createButton].forEach(button => {
+[searchButton].forEach(button => {
     button.addEventListener('click', () => {
         if (registerWrapper.hidden === true && authWrapper.hidden === true) {
             authWrapper.hidden = false;
         }
 
-        dialog.showModal();
+        authDialog.showModal();
     });
 });
 
@@ -143,10 +154,34 @@ changeAuthButton.forEach(button => {
     });
 });
 
-closeButton.forEach(button => {
+authCloseButtons.forEach(button => {
     button.addEventListener('click', () => {
-        dialog.close();
+        authDialog.close();
     });
 });
 
 
+
+
+
+
+createButton.addEventListener('click', async () => {
+    const response = await authorizedFetch(
+        'http://127.0.0.1:8000/users/me'
+    );
+
+    if (!response.ok) {
+        if (registerWrapper.hidden === true && authWrapper.hidden === true) {
+            authWrapper.hidden = false;
+        }
+
+        authDialog.showModal();
+        return;
+    }
+
+    createThoughtDialog.showModal();
+})
+
+thoughtCloseButton.addEventListener('click', () => {
+    createThoughtDialog.close();
+});

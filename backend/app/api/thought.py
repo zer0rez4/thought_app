@@ -21,7 +21,11 @@ from app.services.thought import (
 router = APIRouter()
 
 
-@router.post('/thoughts', tags=['thought'], response_model=ThoughtResponse)
+@router.post(
+        '/thoughts', 
+        tags=['thought'], 
+        response_model=ThoughtResponse, 
+        status_code=status.HTTP_200_OK)
 async def thought_create(
     thought: CreateThought,
     user: UserBase = Depends(get_current_user),

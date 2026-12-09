@@ -226,6 +226,82 @@
 
     </dialog>
 
+    <dialog id="thought-create-modal">
+        <form id="thought-create-form">
+            <h2>Новая мысль</h2>
+
+            <label for="new-thought-text">О чём вы думаете?</label>
+
+            <textarea
+                id="new-thought-text"
+                name="thought-text"
+                placeholder="Запишите свою мысль..."
+                required
+            ></textarea>
+
+            <label class="thought-privacy-option" for="thought-is-private">
+                <input
+                    type="checkbox"
+                    id="thought-is-private"
+                    name="is-private"
+                >
+                <span>Сделать мысль приватной</span>
+            </label>
+
+            <div class="dialog-actions">
+                <button type="submit" id="thought-create-submit-btn">
+                    Создать мысль
+                </button>
+                <small class="field-error" id="thought-create-error"></small>
+
+                <button type="button" class="close-btn" aria-label="Закрыть">
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </form>
+
+        <div class="created-thought-info" hidden>
+            <div class="created-thought-icon">
+                <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M20 6 9 17l-5-5"/>
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+            </div>
+
+            <h2>Мысль создана!</h2>
+
+            <p class="created-thought-description">
+                Ваша мысль успешно сохранена.
+            </p>
+
+            <button type="button" id="created-thought-close-btn">
+                Отлично
+            </button>
+        </div>
+    </dialog>
+
+
     <footer>
 
     </footer>
