@@ -52,14 +52,23 @@
 
         </section>
 
-        <section class="profile-actions">
+        <section class="my-thoughts-section" id="my-thoughts-section">
+            <div class="my-thoughts-header">
+                <h2>Мои мысли</h2>
+                <span id="thoughts-count"></span>
+            </div>
 
-            <h2>Аккаунт</h2>
+            <div class="my-thoughts-list" id="my-thoughts-list"></div>
 
-            <button type="button" id="my-thoughts-btn">
-                Мои мысли
+            <p class="thoughts-empty" id="thoughts-empty" hidden>
+                Вы пока не создали ни одной мысли.
+            </p>
+
+            <small class="field-error" id="thoughts-error"></small>
+
+            <button type="button" id="load-more-thoughts-btn" hidden>
+                Показать ещё
             </button>
-
         </section>
 
         <section class="profile-settings">

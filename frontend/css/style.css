@@ -13,8 +13,10 @@
       7.3 Email verification state
       7.4 Close button
    8. Thought creation modal
-   9. Animations
-   10. Responsive styles
+   9. Thoughts
+   10. Animations
+   11. Responsive styles
+   12. Profile page
    ========================================================= */
 
 
@@ -788,7 +790,72 @@ header {
 }
 
 /* =========================================================
-   9. ANIMATIONS
+   9. THOUGHTS
+   ========================================================= */
+
+.my-thoughts-section {
+    margin-top: 45px;
+}
+
+.my-thoughts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.my-thoughts-header h2 {
+    margin: 0;
+}
+
+#thoughts-count {
+    color: var(--color-text-muted);
+}
+
+.my-thoughts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.thought-card {
+    padding: 26px 28px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+}
+
+.thought-card-text {
+    margin: 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.thought-card-info {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.thoughts-empty {
+    color: var(--color-text-muted);
+}
+
+#load-more-thoughts-btn {
+    width: 100%;
+    margin-top: 20px;
+}
+
+#load-more-thoughts-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   10. ANIMATIONS
    ========================================================= */
 
 #auth-modal[open] {
@@ -825,7 +892,7 @@ header {
 
 
 /* =========================================================
-   10. RESPONSIVE STYLES
+   11. RESPONSIVE STYLES
    ========================================================= */
 
 @media (max-width: 480px) {
@@ -848,7 +915,7 @@ header {
 
 
 /* =======================
-   PROFILE PAGE
+   12. PROFILE PAGE
 ======================= */
 
 .profile-page {
