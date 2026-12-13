@@ -1094,8 +1094,12 @@ header {
     border-color: var(--color-accent);
 }
 
-.profile-settings #logout-btn {
+.profile-settings #delete-account-btn {
     color: #ef4444;
+}
+
+.profile-settings .profile-actions {
+    gap: 10px;
 }
 
 .profile-header-actions button {

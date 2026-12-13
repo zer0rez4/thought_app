@@ -32,6 +32,51 @@ function clearSession() {
     localStorage.removeItem('refresh_token');
 }
 
+
+async function logout() {
+    const refreshToken = localStorage.getItem('refresh_token');
+
+    if (!refreshToken) {
+        clearSession();
+        return null;
+    }
+
+    const response = await fetch(
+        'http://127.0.0.1:8000/auth/logout',
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                refresh_token: refreshToken
+            })
+        }
+    );
+
+    if (response.ok || response.status === 401 || response.status === 403) {
+        clearSession();
+    }
+
+    return response;
+}
+
+
+async function logoutAll() {
+    const response = await authorizedFetch(
+        'http://127.0.0.1:8000/auth/logout/all',
+        {
+            method: 'POST'
+        }
+    );
+
+    if (response.ok) {
+        clearSession();
+    }
+
+    return response;
+}
+
 // =======================
 // AUTHORIZED FETCH
 // =======================
@@ -99,4 +144,10 @@ async function authorizedFetch(url, options = {}) {
     return sendRequest(newAccessToken);
 }
 
-export { updateTokens, authorizedFetch };
+export {
+    updateTokens,
+    authorizedFetch,
+    clearSession,
+    logout,
+    logoutAll
+};

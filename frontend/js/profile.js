@@ -1,4 +1,4 @@
-import { authorizedFetch } from "./session.js";
+import { authorizedFetch, logout, logoutAll } from './session.js';
 
 const thoughtsList = document.getElementById('my-thoughts-list');
 const thoughtsCount = document.getElementById('thoughts-count');
@@ -13,6 +13,9 @@ const thoughtEditForm = document.getElementById('thought-edit-form');
 const thoughtEditText = document.getElementById('edit-thought-text');
 const thoughtEditError = document.getElementById('thought-edit-error');
 const thoughtEditSubmitBtn = document.getElementById('thought-edit-submit-btn');
+
+const logoutBtn = document.getElementById('logout-btn');
+const logoutAllBtn = document.getElementById('logout-all-btn');
 
 let thoughtsOffset = 0;
 let hasNextThoughts = false;
@@ -269,6 +272,52 @@ thoughtEditForm.addEventListener('submit', async event => {
 
 thoughtEditModal.querySelector('.close-btn').addEventListener('click', () => {
     thoughtEditModal.close();
+});
+
+
+logoutBtn.addEventListener('click', async () => {
+    const confirmed = confirm(
+        'Вы действительно хотите выйти из аккаунта?'
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await logout();
+
+        if (!response || response.ok) {
+            window.location.href = 'index.html';
+            return;
+        }
+
+        alert('Не удалось выйти из аккаунта.');
+    } catch (error) {
+        console.error(error);
+        alert('Ошибка соединения с сервером.');
+    }
+});
+
+
+logoutAllBtn.addEventListener('click', async () => {
+    const confirmed = confirm(
+        'Вы действительно хотите выйти со всех устройств?'
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await logoutAll();
+
+        if (response.ok) {
+            window.location.href = 'index.html';
+            return;
+        }
+
+        alert('Не удалось завершить все сессии.');
+    } catch (error) {
+        console.error(error);
+        alert('Ошибка соединения с сервером.');
+    }
 });
 
 await loadProfile();
