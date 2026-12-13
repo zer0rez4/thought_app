@@ -1,4 +1,9 @@
-import { authorizedFetch, logout, logoutAll } from './session.js';
+import {
+    authorizedFetch,
+    logout,
+    logoutAll,
+    clearSession
+} from './session.js';
 
 const thoughtsList = document.getElementById('my-thoughts-list');
 const thoughtsCount = document.getElementById('thoughts-count');
@@ -16,6 +21,8 @@ const thoughtEditSubmitBtn = document.getElementById('thought-edit-submit-btn');
 
 const logoutBtn = document.getElementById('logout-btn');
 const logoutAllBtn = document.getElementById('logout-all-btn');
+
+const deleteAccountBtn = document.getElementById('delete-account-btn');
 
 let thoughtsOffset = 0;
 let hasNextThoughts = false;
@@ -319,5 +326,39 @@ logoutAllBtn.addEventListener('click', async () => {
         alert('Ошибка соединения с сервером.');
     }
 });
+
+
+deleteAccountBtn.addEventListener('click', async () => {
+    const confirmed = confirm(
+        'Вы действительно хотите удалить аккаунт? Это действие приведёт к деактивации вашего аккаунта.'
+    );
+
+    if (!confirmed) return;
+
+    deleteAccountBtn.disabled = true;
+
+    try {
+        const response = await authorizedFetch(
+            'http://127.0.0.1:8000/users/me',
+            {
+                method: 'DELETE'
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Ошибка удаления аккаунта: ${response.status}`);
+        }
+
+        clearSession();
+        window.location.href = 'index.html';
+
+    } catch (error) {
+        console.error(error);
+        alert('Не удалось удалить аккаунт. Попробуйте позже.');
+    } finally {
+        deleteAccountBtn.disabled = false;
+    }
+});
+
 
 await loadProfile();
