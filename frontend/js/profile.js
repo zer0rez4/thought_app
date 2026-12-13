@@ -15,6 +15,52 @@ let hasNextThoughts = false;
 function renderThought(thought) {
     const thoughtCard = document.createElement('article');
     thoughtCard.classList.add('thought-card');
+    thoughtCard.dataset.id = thought.id;
+
+    const thoughtMenuWrapper = document.createElement('div');
+    thoughtMenuWrapper.classList.add('thought-menu-wrapper');
+
+    const thoughtMenuBtn = document.createElement('button');
+    thoughtMenuBtn.classList.add('thought-menu-btn');
+    thoughtMenuBtn.type = 'button';
+    thoughtMenuBtn.textContent = '•••';
+
+    const thoughtMenu = document.createElement('div');
+    thoughtMenu.classList.add('thought-menu');
+    thoughtMenu.hidden = true;
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.classList.add('thought-menu-item');
+    editBtn.textContent = 'Изменить';
+
+    const visibilityBtn = document.createElement('button');
+    visibilityBtn.type = 'button';
+    visibilityBtn.classList.add('thought-menu-item');
+    visibilityBtn.textContent = thought.is_public
+        ? 'Скрыть'
+        : 'Сделать публичной';
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.classList.add('thought-menu-item', 'delete-thought-btn');
+    deleteBtn.textContent = 'Удалить';
+
+    thoughtMenu.append(editBtn, visibilityBtn, deleteBtn);
+
+    thoughtMenuWrapper.append(thoughtMenuBtn, thoughtMenu);
+
+    thoughtMenuBtn.addEventListener('click', event => {
+        event.stopPropagation();
+
+        const isOpen = !thoughtMenu.hidden;
+
+        document.querySelectorAll('.thought-menu').forEach(menu => {
+            menu.hidden = true;
+        });
+
+        thoughtMenu.hidden = isOpen;
+    });
 
     const thoughtText = document.createElement('p');
     thoughtText.classList.add('thought-card-text');
@@ -24,13 +70,20 @@ function renderThought(thought) {
     thoughtInfo.classList.add('thought-card-info');
 
     const thoughtVisibility = document.createElement('span');
-    thoughtVisibility.textContent = thought.is_public ? 'Публичная' : 'Приватная';
+    thoughtVisibility.textContent = thought.is_public
+        ? 'Публичная'
+        : 'Приватная';
 
-    thoughtInfo.append(thoughtVisibility);
-    thoughtCard.append(thoughtText, thoughtInfo);
+    thoughtInfo.append(thoughtVisibility, thoughtMenuWrapper);
+
+    thoughtCard.append(
+        thoughtText,
+        thoughtInfo
+    );
 
     thoughtsList.append(thoughtCard);
 }
+
 
 async function loadMyThoughts() {
     try {
@@ -61,13 +114,23 @@ async function loadMyThoughts() {
 
     } catch (error) {
         console.error(error);
-        thoughtsError.textContent = 'Не удалось загрузить мысли. Попробуйте позже.';
+        thoughtsError.textContent =
+            'Не удалось загрузить мысли. Попробуйте позже.';
     } finally {
         loadMoreThoughtsBtn.disabled = false;
     }
 }
 
+
 loadMoreThoughtsBtn.addEventListener('click', loadMyThoughts);
+
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.thought-menu').forEach(menu => {
+        menu.hidden = true;
+    });
+});
+
 
 async function loadProfile() {
     try {
@@ -90,5 +153,6 @@ async function loadProfile() {
         console.error(error);
     }
 }
+
 
 await loadProfile();

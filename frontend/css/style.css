@@ -854,6 +854,100 @@ header {
     cursor: not-allowed;
 }
 
+.thought-card {
+    position: relative;
+    padding: 26px 28px 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+}
+
+.thought-card-text {
+    margin: 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.thought-card-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.thought-menu-wrapper {
+    position: relative;
+}
+
+.thought-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 17px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.thought-menu-btn:hover {
+    background: var(--color-secondary);
+    color: var(--color-text);
+}
+
+.thought-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 5px);
+    z-index: 10;
+    width: 155px;
+    padding: 4px;
+    background: var(--color-surface);
+    border-radius: 9px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.thought-menu[hidden] {
+    display: none;
+}
+
+.thought-menu-item {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.thought-menu-item:hover {
+    background: var(--color-secondary);
+}
+
+.profile-page .thought-menu .delete-thought-btn {
+    border: 1px solid var(--color-error);
+    color: var(--color-error);
+    background: transparent;
+}
+
+.profile-page .thought-menu .delete-thought-btn:hover {
+    border-color: var(--color-error);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+
 /* =========================================================
    10. ANIMATIONS
    ========================================================= */
