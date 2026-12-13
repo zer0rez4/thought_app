@@ -59,3 +59,5 @@ createdThoughtCloseBtn.addEventListener('click', () => {
     thoughtCreateInfo.hidden = true;
     thoughtCreateForm.reset();
 });
+
+

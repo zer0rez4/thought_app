@@ -10,6 +10,7 @@ const THOUGHTS_LIMIT = 10;
 
 let thoughtsOffset = 0;
 let hasNextThoughts = false;
+let totalThoughts = 0;
 
 
 function renderThought(thought) {
@@ -45,6 +46,46 @@ function renderThought(thought) {
     deleteBtn.type = 'button';
     deleteBtn.classList.add('thought-menu-item', 'delete-thought-btn');
     deleteBtn.textContent = 'Удалить';
+
+    deleteBtn.addEventListener('click', async event => {
+        event.stopPropagation();
+
+        const confirmed = confirm('Вы действительно хотите удалить эту мысль?');
+
+        if (!confirmed) return;
+
+        deleteBtn.disabled = true;
+
+        try {
+            const response = await authorizedFetch(
+                `http://127.0.0.1:8000/thoughts/${thought.id}`,
+                {
+                    method: 'DELETE'
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Ошибка удаления мысли: ${response.status}`);
+            }
+
+            thoughtCard.remove();
+
+            totalThoughts -= 1;
+            thoughtsCount.textContent = `Всего: ${totalThoughts}`;
+
+            thoughtsOffset = Math.max(0, thoughtsOffset - 1);
+            hasNextThoughts = thoughtsOffset < totalThoughts;
+            loadMoreThoughtsBtn.hidden = !hasNextThoughts;
+
+            thoughtsEmpty.hidden = totalThoughts !== 0;
+
+        } catch (error) {
+            console.error(error);
+            thoughtsError.textContent = 'Не удалось удалить мысль. Попробуйте позже.';
+        } finally {
+            deleteBtn.disabled = false;
+        }
+    });
 
     thoughtMenu.append(editBtn, visibilityBtn, deleteBtn);
 
@@ -104,7 +145,8 @@ async function loadMyThoughts() {
             renderThought(thought);
         });
 
-        thoughtsCount.textContent = `Всего: ${data.total}`;
+        totalThoughts = data.total;
+        thoughtsCount.textContent = `Всего: ${totalThoughts}`;  
         thoughtsEmpty.hidden = data.total !== 0;
 
         thoughtsOffset += data.items.length;
