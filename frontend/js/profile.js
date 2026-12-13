@@ -8,9 +8,18 @@ const loadMoreThoughtsBtn = document.getElementById('load-more-thoughts-btn');
 
 const THOUGHTS_LIMIT = 10;
 
+const thoughtEditModal = document.getElementById('thought-edit-modal');
+const thoughtEditForm = document.getElementById('thought-edit-form');
+const thoughtEditText = document.getElementById('edit-thought-text');
+const thoughtEditError = document.getElementById('thought-edit-error');
+const thoughtEditSubmitBtn = document.getElementById('thought-edit-submit-btn');
+
 let thoughtsOffset = 0;
 let hasNextThoughts = false;
 let totalThoughts = 0;
+
+let editingThought = null;
+let editingThoughtTextElement = null;
 
 
 function renderThought(thought) {
@@ -34,6 +43,19 @@ function renderThought(thought) {
     editBtn.type = 'button';
     editBtn.classList.add('thought-menu-item');
     editBtn.textContent = 'Изменить';
+
+    editBtn.addEventListener('click', event => {
+        event.stopPropagation();
+
+        editingThought = thought;
+        editingThoughtTextElement = thoughtText;
+
+        thoughtEditText.value = thought.text;
+        thoughtEditError.textContent = '';
+
+        thoughtMenu.hidden = true;
+        thoughtEditModal.showModal();
+    });
 
     const visibilityBtn = document.createElement('button');
     visibilityBtn.type = 'button';
@@ -196,5 +218,57 @@ async function loadProfile() {
     }
 }
 
+thoughtEditForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const newText = thoughtEditText.value.trim();
+
+    if (!newText) {
+        thoughtEditError.textContent = 'Текст мысли не может быть пустым.';
+        return;
+    }
+
+    thoughtEditSubmitBtn.disabled = true;
+    thoughtEditError.textContent = '';
+
+    try {
+        const response = await authorizedFetch(
+            `http://127.0.0.1:8000/thoughts/${editingThought.id}`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text: newText,
+                    is_public: editingThought.is_public
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Ошибка редактирования: ${response.status}`);
+        }
+
+        const updatedThought = await response.json();
+
+        editingThought.text = updatedThought.text;
+
+        editingThoughtTextElement.textContent = updatedThought.text;
+
+        thoughtEditModal.close();
+
+    } catch (error) {
+        console.error(error);
+        thoughtEditError.textContent =
+            'Не удалось сохранить изменения. Попробуйте позже.';
+    } finally {
+        thoughtEditSubmitBtn.disabled = false;
+    }
+});
+
+thoughtEditModal.querySelector('.close-btn').addEventListener('click', () => {
+    thoughtEditModal.close();
+});
 
 await loadProfile();

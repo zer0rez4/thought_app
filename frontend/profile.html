@@ -83,6 +83,33 @@
 
     </main>
 
+    <dialog id="thought-edit-modal">
+        <form id="thought-edit-form">
+            <h2>Редактирование мысли</h2>
+
+            <label for="edit-thought-text">Текст мысли</label>
+
+            <textarea
+                id="edit-thought-text"
+                name="thought-text"
+                placeholder="Измените свою мысль..."
+                required
+            ></textarea>
+
+            <div class="dialog-actions">
+                <button type="submit" id="thought-edit-submit-btn">
+                    Сохранить
+                </button>
+
+                <small class="field-error" id="thought-edit-error"></small>
+
+                <button type="button" class="close-btn" aria-label="Закрыть">
+                    X
+                </button>
+            </div>
+        </form>
+    </dialog>
+
     <footer></footer>
 
     <script type="module" src="./js/profile.js"></script>

@@ -1131,3 +1131,118 @@ header {
         height: 56px;
     }
 }
+
+/* =========================================================
+   13. THOUGHT EDIT MODAL
+   ========================================================= */
+
+#thought-edit-modal {
+    width: calc(100% - 32px);
+    max-width: 560px;
+    margin: auto;
+    padding: 36px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+#thought-edit-modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+/* Form */
+
+#thought-edit-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#thought-edit-modal h2 {
+    margin: 0 0 12px;
+
+    font-size: 26px;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* Textarea */
+
+#thought-edit-modal textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+
+    resize: vertical;
+
+    transition: border-color 0.2s, outline 0.2s;
+}
+
+#thought-edit-modal textarea:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+#thought-edit-modal textarea::placeholder {
+    color: var(--color-text-muted);
+}
+
+/* Error */
+
+#thought-edit-error {
+    color: var(--color-error);
+    font-size: 13px;
+}
+
+/* Actions */
+
+#thought-edit-modal .dialog-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 12px;
+}
+
+#thought-edit-modal .dialog-actions button[type="submit"] {
+    flex: 1;
+
+    padding: 12px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--color-primary);
+    color: white;
+
+    font-size: 14px;
+
+    transition: background-color 0.2s;
+}
+
+#thought-edit-modal .dialog-actions button[type="submit"]:hover {
+    background-color: var(--color-primary-hover);
+}
+
+/* Animation */
+
+#thought-edit-modal[open] {
+    animation: modal-appear 0.25s ease-out;
+}
+
+#thought-edit-modal[open]::backdrop {
+    animation: backdrop-appear 0.25s ease-out;
+}
