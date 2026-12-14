@@ -1250,3 +1250,90 @@ header {
 #thought-edit-modal[open]::backdrop {
     animation: backdrop-appear 0.25s ease-out;
 }
+
+
+/* =========================================================
+   VERIFY EMAIL PAGE
+   ========================================================= */
+
+.verify-email-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.verify-email-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px 32px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+
+    text-align: center;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+}
+
+.verify-email-icon {
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: var(--color-surface-secondary);
+    color: var(--color-primary);
+
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.verify-email-card h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.verify-email-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+#verify-email-link {
+    margin-top: 8px;
+    padding: 12px 24px;
+
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: white;
+
+    text-decoration: none;
+    font-size: 14px;
+
+    transition: background-color 0.2s;
+}
+
+#verify-email-link:hover {
+    background: var(--color-primary-hover);
+}
+
+@media (max-width: 480px) {
+    .verify-email-card {
+        padding: 32px 20px;
+    }
+
+    .verify-email-card h1 {
+        font-size: 22px;
+    }
+}
