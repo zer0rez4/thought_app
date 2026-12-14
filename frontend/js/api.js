@@ -77,9 +77,58 @@ async function loginUser(email, password) {
 }
 
 
-export { 
-    registerUser, 
+async function requestPasswordReset(email) {
+    const response = await fetch(`${API_URL}/auth/reset-password`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            email: email
+        })
+    });
+
+    return response;
+}
+
+
+async function resendPasswordReset(email) {
+    const response = await fetch(`${API_URL}/auth/resend-reset-password`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            email: email
+        })
+    });
+
+    return response;
+}
+
+
+async function setNewPassword(token, newPassword) {
+    const response = await fetch(`${API_URL}/auth/set-new-password`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            token: token,
+            new_password: newPassword
+        })
+    });
+
+    return response;
+}
+
+
+export {
+    registerUser,
     resendEmailVerification,
     loginUser,
-    refreshTokens
- }; 
+    refreshTokens,
+    requestPasswordReset,
+    resendPasswordReset,
+    setNewPassword
+};

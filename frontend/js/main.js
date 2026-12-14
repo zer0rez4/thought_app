@@ -30,6 +30,19 @@ const changeAuthButton = document.querySelectorAll('.change-auth-btn');
 const createThoughtDialog = document.getElementById('thought-create-modal');
 const thoughtCloseButton = document.querySelector('#thought-create-modal .close-btn');
 
+const resetPasswordRequest = document.querySelector('.reset-password-request');
+const resetPasswordSent = document.querySelector('.reset-password-sent');
+const checkEmailWindow = document.querySelector('.check-email');
+
+function resetAuthModal() {
+    authWrapper.hidden = false;
+    registerWrapper.hidden = true;
+
+    resetPasswordRequest.hidden = true;
+    resetPasswordSent.hidden = true;
+    checkEmailWindow.hidden = true;
+}
+
 // ======================
 // ACCOUNT BUTTON
 // ======================
@@ -48,15 +61,17 @@ accountButton.addEventListener('click', async () => {
         }
 
         if (response.status === 401) {
-            authWrapper.hidden = false;
-            registerWrapper.hidden = true;
+            resetAuthModal();
             authDialog.showModal();
             return;
         }
 
         if (response.status === 404) {
+            resetAuthModal();
+
             authWrapper.hidden = true;
             registerWrapper.hidden = false;
+
             authDialog.showModal();
             return;
         }

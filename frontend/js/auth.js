@@ -1,8 +1,10 @@
-import { 
-    registerUser, 
+import {
+    registerUser,
     resendEmailVerification,
-    loginUser
- } from '../js/api.js';
+    loginUser,
+    requestPasswordReset,
+    resendPasswordReset
+} from '../js/api.js';
 
 
 const registerForm = document.getElementById('register-form');
@@ -17,10 +19,19 @@ const loginError = document.getElementById('login-error')
 const checkEmailWindow = document.querySelector('.check-email')
 const resendErrorText = document.getElementById('resend-email-status-text')
 
+const forgotPasswordButton = document.getElementById('forgot-password-btn');
+const resetPasswordForm = document.getElementById('reset-password-form');
+const resetPasswordRequest = document.querySelector('.reset-password-request');
+const resetPasswordSent = document.querySelector('.reset-password-sent');
 
+const resetPasswordError = document.getElementById('reset-password-error');
+const resetPasswordResendButton = document.getElementById('reset-password-resend-btn');
+const resetPasswordResendStatus = document.getElementById('reset-password-resend-status');
+const backToLoginButton = document.getElementById('back-to-login-btn');
+
+let pendingResetEmail = '';
 let registeredEmail = '';
 let pendingVerificationEmail = '';
-
 
 function validateForm(form) {
     let isValid = true;
@@ -155,6 +166,7 @@ authForm.addEventListener('submit', async event => {
         }
         if (response.status === 401 && responseData.detail === 'password is incorrect') {
             loginError.textContent = 'Неверный пароль';
+            forgotPasswordButton.hidden = false;
             return;
         }
         if (response.status === 403 && responseData.detail === 'account is deleted') {
@@ -180,7 +192,7 @@ authForm.addEventListener('submit', async event => {
         document.getElementById('auth-modal').close();
 
         authForm.reset();
-        loginResendEmailButton.hidden = true;
+        loginResendButton.hidden = true;
         loginError.textContent = '';
 
         window.location.reload();
@@ -220,3 +232,96 @@ loginResendButton.addEventListener('click', async () => {
         loginResendButton
     );
 });
+
+forgotPasswordButton.addEventListener('click', () => {
+    authForm.parentElement.hidden = true;
+    resetPasswordRequest.hidden = false;
+
+    document.getElementById('reset-password-email').value =
+        authForm.querySelector('[name="email"]').value;
+});
+
+backToLoginButton.addEventListener('click', () => {
+    resetPasswordRequest.hidden = true;
+    authForm.parentElement.hidden = false;
+});
+
+resetPasswordForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    resetPasswordError.textContent = '';
+    forgotPasswordButton.hidden = true;
+
+    if (!validateForm(resetPasswordForm)) {
+        return;
+    }
+
+    const email = new FormData(resetPasswordForm).get('email');
+
+    const submitButton = document.getElementById('reset-password-submit-btn');
+    submitButton.disabled = true;
+
+    try {
+        const response = await requestPasswordReset(email);
+        const responseData = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 429) {
+                resetPasswordError.textContent = 'Подождите перед повторной отправкой письма';
+                return;
+            }
+
+            resetPasswordError.textContent = 'Не удалось отправить письмо. Попробуйте позже.';
+            console.error(responseData);
+            return;
+        }
+
+        pendingResetEmail = email;
+
+        resetPasswordRequest.hidden = true;
+        resetPasswordSent.hidden = false;
+
+    } catch (error) {
+        console.error(error);
+        resetPasswordError.textContent = 'Ошибка соединения с сервером';
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+
+
+resetPasswordResendButton.addEventListener('click', async () => {
+    if (!pendingResetEmail) {
+        resetPasswordResendStatus.textContent = 'Email не найден';
+        return;
+    }
+
+    resetPasswordResendButton.disabled = true;
+    resetPasswordResendStatus.textContent = 'Отправляем письмо...';
+
+    try {
+        const response = await resendPasswordReset(pendingResetEmail);
+        const responseData = await response.json();
+
+        if (response.status === 429) {
+            resetPasswordResendStatus.textContent = 'Подождите перед повторной отправкой';
+            return;
+        }
+
+        if (!response.ok) {
+            resetPasswordResendStatus.textContent = 'Не удалось отправить письмо';
+            console.error(responseData);
+            return;
+        }
+
+        resetPasswordResendStatus.textContent = 'Письмо отправлено';
+
+    } catch (error) {
+        console.error(error);
+        resetPasswordResendStatus.textContent = 'Ошибка соединения с сервером';
+    } finally {
+        resetPasswordResendButton.disabled = false;
+    }
+});
+
+
