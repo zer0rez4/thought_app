@@ -245,7 +245,8 @@ async function loadProfile() {
         const user = await response.json();
 
         document.getElementById('profile-username').textContent = user.name;
-        document.getElementById('profile-email').textContent = user.email;
+
+        document.getElementById('profile-visibility').textContent = user.is_private ? 'Приватный профиль' : 'Публичный профиль';
 
         profileEmail = user.email;
         profileIsPrivate = user.is_private;
@@ -543,8 +544,12 @@ changeUserForm.addEventListener('submit', async event => {
             return;
         }
 
-        document.getElementById('profile-username').textContent =
-            responseData.name;
+        document.getElementById('profile-username').textContent = responseData.name;
+
+        document.getElementById('profile-visibility').textContent =
+            responseData.is_private
+                ? 'Приватный профиль'
+                : 'Публичный профиль';
 
         profileIsPrivate = responseData.is_private;
 
