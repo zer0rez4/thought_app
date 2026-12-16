@@ -60,6 +60,8 @@ form.addEventListener('submit', async event => {
     passwordError.textContent = '';
     passwordConfirmError.textContent = '';
 
+    passwordConfirmError.style.color = '#EF4444';
+
     if (!passwordInput.checkValidity()) {
         passwordError.textContent = 'Пароль должен содержать минимум 6 символов';
         return;

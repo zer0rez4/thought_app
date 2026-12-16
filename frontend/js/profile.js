@@ -5,6 +5,11 @@ import {
     clearSession
 } from './session.js';
 
+import {
+    requestPasswordReset,
+    resendPasswordReset
+} from './api.js';
+
 const thoughtsList = document.getElementById('my-thoughts-list');
 const thoughtsCount = document.getElementById('thoughts-count');
 const thoughtsEmpty = document.getElementById('thoughts-empty');
@@ -24,12 +29,22 @@ const logoutAllBtn = document.getElementById('logout-all-btn');
 
 const deleteAccountBtn = document.getElementById('delete-account-btn');
 
+const changePasswordBtn = document.getElementById('change-password-btn');
+
+const changePasswordModal = document.getElementById('change-password-modal');
+const changePasswordMessage = document.getElementById('change-password-message');
+const changePasswordStatus = document.getElementById('change-password-status');
+
+const changePasswordResendBtn = document.getElementById('change-password-resend-btn');
+const changePasswordCloseBtn = changePasswordModal.querySelector('.close-btn');
+
 let thoughtsOffset = 0;
 let hasNextThoughts = false;
 let totalThoughts = 0;
 
 let editingThought = null;
 let editingThoughtTextElement = null;
+let profileEmail = '';
 
 
 function renderThought(thought) {
@@ -221,6 +236,8 @@ async function loadProfile() {
         document.getElementById('profile-username').textContent = user.name;
         document.getElementById('profile-email').textContent = user.email;
 
+        profileEmail = user.email;
+
         await loadMyThoughts();
 
     } catch (error) {
@@ -358,6 +375,95 @@ deleteAccountBtn.addEventListener('click', async () => {
     } finally {
         deleteAccountBtn.disabled = false;
     }
+});
+
+
+// =======================
+// PASSWORD RESET
+// =======================
+
+async function sendPasswordResetEmail(isResend = false) {
+
+    const button = isResend
+        ? changePasswordResendBtn
+        : changePasswordBtn;
+
+    if (!profileEmail) {
+        changePasswordStatus.textContent = 'Не удалось получить email пользователя';
+        changePasswordStatus.classList.add('error');
+        return;
+    }
+
+    button.disabled = true;
+
+    changePasswordStatus.textContent = 'Отправляем письмо...';
+    changePasswordStatus.classList.remove('error', 'success');
+
+    try {
+        const response = isResend
+            ? await resendPasswordReset(profileEmail)
+            : await requestPasswordReset(profileEmail);
+
+        const responseData = await response.json();
+
+        if (response.status === 429) {
+            changePasswordStatus.textContent =
+                'Подождите перед повторной отправкой письма';
+
+            changePasswordStatus.classList.add('error');
+            return;
+        }
+
+        if (!response.ok) {
+            changePasswordStatus.textContent =
+                'Не удалось отправить письмо. Попробуйте позже.';
+
+            changePasswordStatus.classList.add('error');
+
+            console.error(responseData);
+            return;
+        }
+
+        changePasswordStatus.textContent =
+            `Письмо отправлено на ${profileEmail}. Проверьте почту.`;
+
+        changePasswordStatus.classList.add('success');
+
+    } catch (error) {
+        console.error(error);
+
+        changePasswordStatus.textContent =
+            'Ошибка соединения с сервером';
+
+        changePasswordStatus.classList.add('error');
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+changePasswordBtn.addEventListener('click', async () => {
+
+    changePasswordStatus.textContent = '';
+    changePasswordStatus.classList.remove('error', 'success');
+
+    changePasswordMessage.textContent =
+        'На вашу почту будет отправлена ссылка для смены пароля.';
+
+    changePasswordModal.showModal();
+
+    await sendPasswordResetEmail();
+});
+
+
+changePasswordResendBtn.addEventListener('click', async () => {
+    await sendPasswordResetEmail(true);
+});
+
+
+changePasswordCloseBtn.addEventListener('click', () => {
+    changePasswordModal.close();
 });
 
 
