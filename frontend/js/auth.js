@@ -214,8 +214,13 @@ authForm.addEventListener('submit', async event => {
             input.classList.remove('invalid');
             errorText.textContent = '';
         }
+
+        if (form === authForm && input.id === 'auth-password') {
+            loginError.textContent = '';
+            forgotPasswordButton.hidden = true;
+        }
     });
-})
+});
 
 registerResendButton.addEventListener('click', async () => {
     await resendVerificationEmail(
