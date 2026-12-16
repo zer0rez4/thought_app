@@ -162,6 +162,69 @@
 
     </dialog>
 
+    <dialog id="change-user-modal">
+
+        <form id="change-user-form" class="change-user-dialog">
+
+            <h2>Изменение профиля</h2>
+
+            <div class="change-user-field">
+                <label for="change-user-name">Имя пользователя</label>
+
+                <input
+                    type="text"
+                    id="change-user-name"
+                    name="new_name"
+                    placeholder="Введите новое имя"
+                    autocomplete="nickname"
+                    required
+                >
+            </div>
+
+            <div class="change-user-privacy">
+                <div class="change-user-privacy-info">
+                    <span>Приватный профиль</span>
+                    <small>
+                        Ваши мысли будут доступны только вам.
+                    </small>
+                </div>
+
+                <label class="privacy-switch">
+                    <input
+                        type="checkbox"
+                        id="change-user-private"
+                        name="is_private"
+                    >
+                    <span class="privacy-switch-slider"></span>
+                </label>
+            </div>
+
+            <small
+                id="change-user-status"
+                class="change-user-status"
+            ></small>
+
+            <div class="dialog-actions">
+
+                <button type="submit" id="change-user-submit-btn">
+                    Сохранить
+                </button>
+
+                <button
+                    type="button"
+                    class="close-btn"
+                    id="change-user-close-btn"
+                    aria-label="Закрыть"
+                >
+                    X
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
     <footer></footer>
 
     <script type="module" src="./js/profile.js"></script>

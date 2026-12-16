@@ -38,6 +38,16 @@ const changePasswordStatus = document.getElementById('change-password-status');
 const changePasswordResendBtn = document.getElementById('change-password-resend-btn');
 const changePasswordCloseBtn = changePasswordModal.querySelector('.close-btn');
 
+const changeUserBtn = document.getElementById('change-user-btn');
+
+const changeUserModal = document.getElementById('change-user-modal');
+const changeUserForm = document.getElementById('change-user-form');
+const changeUserName = document.getElementById('change-user-name');
+const changeUserPrivate = document.getElementById('change-user-private');
+const changeUserStatus = document.getElementById('change-user-status');
+const changeUserSubmitBtn = document.getElementById('change-user-submit-btn');
+const changeUserCloseBtn = document.getElementById('change-user-close-btn');
+
 let thoughtsOffset = 0;
 let hasNextThoughts = false;
 let totalThoughts = 0;
@@ -45,6 +55,7 @@ let totalThoughts = 0;
 let editingThought = null;
 let editingThoughtTextElement = null;
 let profileEmail = '';
+let profileIsPrivate = false;
 
 
 function renderThought(thought) {
@@ -237,6 +248,7 @@ async function loadProfile() {
         document.getElementById('profile-email').textContent = user.email;
 
         profileEmail = user.email;
+        profileIsPrivate = user.is_private;
 
         await loadMyThoughts();
 
@@ -466,5 +478,95 @@ changePasswordCloseBtn.addEventListener('click', () => {
     changePasswordModal.close();
 });
 
+
+// =======================
+// CHANGE USER PROFILE
+// =======================
+
+changeUserBtn.addEventListener('click', () => {
+
+    const currentName = document.getElementById('profile-username').textContent;
+
+    changeUserName.value = currentName;
+    changeUserPrivate.checked = profileIsPrivate;
+
+    changeUserStatus.textContent = '';
+    changeUserStatus.classList.remove('error', 'success');
+
+    changeUserModal.showModal();
+});
+
+
+changeUserForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const newName = changeUserName.value.trim();
+    const isPrivate = changeUserPrivate.checked;
+
+    if (!newName) {
+        changeUserStatus.textContent =
+            'Имя пользователя не может быть пустым.';
+
+        changeUserStatus.classList.add('error');
+        return;
+    }
+
+    changeUserSubmitBtn.disabled = true;
+
+    changeUserStatus.textContent = 'Сохраняем изменения...';
+    changeUserStatus.classList.remove('error', 'success');
+
+    try {
+        const response = await authorizedFetch(
+            'http://127.0.0.1:8000/users/me',
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    new_name: newName,
+                    is_private: isPrivate
+                })
+            }
+        );
+
+        const responseData = await response.json();
+
+        if (!response.ok) {
+            changeUserStatus.textContent =
+                typeof responseData.detail === 'string'
+                    ? responseData.detail
+                    : 'Не удалось изменить профиль.';
+
+            changeUserStatus.classList.add('error');
+            return;
+        }
+
+        document.getElementById('profile-username').textContent =
+            responseData.name;
+
+        profileIsPrivate = responseData.is_private;
+
+        changeUserStatus.textContent = 'Изменения сохранены.';
+        changeUserStatus.classList.add('success');
+
+    } catch (error) {
+        console.error(error);
+
+        changeUserStatus.textContent =
+            'Ошибка соединения с сервером. Попробуйте позже.';
+
+        changeUserStatus.classList.add('error');
+
+    } finally {
+        changeUserSubmitBtn.disabled = false;
+    }
+});
+
+
+changeUserCloseBtn.addEventListener('click', () => {
+    changeUserModal.close();
+});
 
 await loadProfile();
