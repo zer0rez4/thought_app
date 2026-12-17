@@ -1,0 +1,436 @@
+/* =========================================================
+   7. AUTHENTICATION MODAL
+   ========================================================= */
+
+#auth-modal {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    margin: auto;
+    padding: 40px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+#auth-modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+#auth-modal button {
+    font-size: 14px;
+}
+
+#auth-modal button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* ---------------------------------------------------------
+   7.1. FORMS AND FIELDS
+   --------------------------------------------------------- */
+
+#auth-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#auth-modal h2 {
+    margin: 0 0 20px;
+
+    font-size: 26px;
+    font-weight: 500;
+    text-align: center;
+}
+
+#auth-modal label {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+#auth-modal input {
+    padding: 12px 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    font-size: 15px;
+
+    transition: border-color 0.2s;
+}
+
+#auth-modal input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+#auth-modal input:user-invalid,
+#auth-modal input.invalid {
+    border-color: var(--color-error);
+}
+
+#auth-modal input:user-invalid:focus,
+#auth-modal input.invalid:focus {
+    outline-color: var(--color-error);
+}
+
+#auth-modal .field-error {
+    min-height: 0;
+
+    color: var(--color-error);
+    font-size: 12px;
+}
+
+#auth-modal #login-error,
+#auth-modal #register-error {
+    text-align: center;
+}
+
+
+/* ---------------------------------------------------------
+   7.2. FORM ACTIONS
+   --------------------------------------------------------- */
+
+/* Links between login and registration forms */
+
+#auth-modal .change-auth-btn,
+#auth-modal #forgot-password-btn,
+#auth-modal #back-to-login-btn,
+#auth-modal #restore-account-btn {
+    align-self: center;
+
+    padding: 5px 0;
+
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+
+    text-align: center;
+
+    transition: color 0.2s;
+}
+
+#auth-modal .change-auth-btn:hover,
+#auth-modal #forgot-password-btn:hover,
+#auth-modal #back-to-login-btn:hover,
+#auth-modal #restore-account-btn:hover {
+    color: var(--color-primary-hover);
+}
+
+/* Dialog action buttons */
+
+#auth-modal .dialog-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 20px;
+}
+
+#auth-modal .dialog-actions button[type="submit"] {
+    flex: 1;
+
+    padding: 12px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--color-primary);
+    color: white;
+
+    transition: background-color 0.2s;
+}
+
+#auth-modal .dialog-actions button[type="submit"]:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* ---------------------------------------------------------
+   7.3. PASSWORD RESET
+   --------------------------------------------------------- */
+
+/* Request reset form */
+
+#auth-modal .reset-password-request form {
+    gap: 14px;
+}
+
+#auth-modal .reset-password-request p {
+    margin: -8px 0 8px;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.65;
+    text-align: center;
+}
+
+#auth-modal .reset-password-request .dialog-actions {
+    margin-top: 12px;
+}
+
+#auth-modal .reset-password-request .close-btn {
+    flex-shrink: 0;
+}
+
+/* Reset email sent state */
+
+#auth-modal .reset-password-sent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+
+    position: relative;
+    padding: 12px 4px;
+}
+
+#auth-modal .reset-password-sent[hidden] {
+    display: none;
+}
+
+#auth-modal .reset-password-sent > .close-btn {
+    align-self: flex-end;
+}
+
+#auth-modal .reset-password-sent .check-email-content {
+    gap: 16px;
+}
+
+#auth-modal .reset-password-sent .check-email-content h2 {
+    margin: 4px 0 0;
+}
+
+#auth-modal .reset-password-sent .check-email-description {
+    max-width: 310px;
+}
+
+#auth-modal .reset-password-sent .check-email-resend {
+    width: 100%;
+    padding-top: 18px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+#auth-modal .reset-password-sent .check-email-resend p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+
+/* ---------------------------------------------------------
+   7.4. EMAIL VERIFICATION
+   --------------------------------------------------------- */
+
+#auth-modal .check-email {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+
+    position: relative;
+    padding: 12px 4px;
+}
+
+#auth-modal .check-email[hidden] {
+    display: none;
+}
+
+.check-email-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Mail icon */
+
+.check-email-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 84px;
+    height: 84px;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        #203B61 0%,
+        #192B43 70%,
+        #172438 100%
+    );
+
+    color: #78AAFF;
+
+    box-shadow:
+        0 0 0 8px rgba(57, 120, 246, 0.06),
+        0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.check-email-icon svg {
+    width: 42px;
+    height: 42px;
+}
+
+.check-email-content h2 {
+    margin: 4px 0 0 !important;
+
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+}
+
+.check-email-description {
+    max-width: 300px;
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* Information card */
+
+.check-email-info {
+    width: 100%;
+    padding: 18px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+
+    background-color: var(--color-surface-secondary);
+}
+
+.check-email-info-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 10px;
+
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.check-email-info-title span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 22px;
+    height: 22px;
+
+    border-radius: 50%;
+
+    background-color: rgba(57, 120, 246, 0.15);
+    color: #78AAFF;
+}
+
+.check-email-info p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Resend email */
+
+.check-email-resend {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.check-email-resend p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.resend-email-btn {
+    padding: 3px;
+
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: color 0.2s;
+}
+
+.resend-email-btn:hover {
+    color: #A0C2FF;
+}
+
+.resend-email-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.resend-email-status {
+    min-height: 16px;
+
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    text-align: center;
+}
+
+.check-email-spam {
+    margin: -12px 0 0;
+
+    color: var(--color-text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ---------------------------------------------------------
+   7.5. CLOSE BUTTON
+   --------------------------------------------------------- */
+
+.close-btn {
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    transition:
+        color 0.2s,
+        background-color 0.2s;
+}
+
+.close-btn:hover {
+    background-color: var(--color-surface-secondary);
+    color: var(--color-text);
+}
+
+#auth-modal .check-email .close-btn {
+    align-self: flex-end;
+}

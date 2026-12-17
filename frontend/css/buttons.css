@@ -1,0 +1,33 @@
+/* =========================================================
+   6. SHARED BUTTONS
+   ========================================================= */
+
+/* Landing page and random thought */
+
+#start-btn,
+#thought-btn {
+    padding: 16px 32px;
+
+    border: none;
+    border-radius: 10px;
+
+    background-color: var(--color-primary);
+    color: var(--color-text);
+
+    box-shadow: 0 4px 16px rgba(57, 120, 246, 0.15);
+
+    font-size: 16px;
+    font-weight: 500;
+
+    transition:
+        background-color 0.2s,
+        box-shadow 0.2s,
+        transform 0.2s;
+}
+
+#start-btn:hover,
+#thought-btn:hover {
+    background-color: var(--color-primary-hover);
+    box-shadow: 0 6px 20px rgba(57, 120, 246, 0.25);
+    transform: translateY(-2px);
+}
