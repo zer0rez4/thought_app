@@ -151,39 +151,51 @@ thoughtButton.addEventListener('click', () => {
     displayRadomThought();
 });
 
-// =======================
-// AUTH MODAL
-// =======================
 
-// будет нормальная обратока
-[searchButton].forEach(button => {
-    button.addEventListener('click', () => {
-        if (registerWrapper.hidden === true && authWrapper.hidden === true) {
-            authWrapper.hidden = false;
+// =======================
+// SEARCH BUTTON
+// =======================
+searchButton.addEventListener('click', async() => {
+    searchButton.disabled = true;
+
+    try {
+        const response = await authorizedFetch(
+            'http://127.0.0.1:8000/users/me'
+        );
+
+        if (response.ok) {
+            window.location.href = './thoughts.html';
+            return;
         }
 
-        authDialog.showModal();
-    });
+        if (response.status === 401) {
+            resetAuthModal();
+            authDialog.showModal();
+            return;
+        }
+
+        if (response.status === 404) {
+            resetAuthModal();
+
+            authWrapper.hidden = true;
+            registerWrapper.hidden = false;
+
+            authDialog.showModal();
+            return;
+        }
+
+        console.error(response.status);
+    } catch (error) {
+        console.error(error)
+    } finally {
+        searchButton.disabled = false;
+    }
 });
 
-changeAuthButton.forEach(button => {
-    button.addEventListener('click', () => {
-        registerWrapper.hidden = !registerWrapper.hidden;
-        authWrapper.hidden = !authWrapper.hidden;
-    });
-});
 
-authCloseButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        authDialog.close();
-    });
-});
-
-
-
-
-
-
+// =======================
+// CREATE BUTTON
+// =======================
 createButton.addEventListener('click', async () => {
     const response = await authorizedFetch(
         'http://127.0.0.1:8000/users/me'
@@ -204,3 +216,22 @@ createButton.addEventListener('click', async () => {
 thoughtCloseButton.addEventListener('click', () => {
     createThoughtDialog.close();
 });
+
+// =======================
+// AUTH MODAL
+// =======================
+
+changeAuthButton.forEach(button => {
+    button.addEventListener('click', () => {
+        registerWrapper.hidden = !registerWrapper.hidden;
+        authWrapper.hidden = !authWrapper.hidden;    
+    })
+})
+
+authCloseButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        authDialog.close();
+    })
+})
+
+

@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лента мыслей | THOUGHTS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1 id="logo-name">
+                <a href="./index.html">
+                    THOUGHTS
+                </a>
+            </h1>
+        </div>
+
+        <div class="account">
+            <button id="account-btn" type="button" aria-label="Аккаунт">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <circle cx="12" cy="8" r="5" />
+                    <path d="M20 21a8 8 0 0 0-16 0" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="feed-page">
+
+            <h2>Лента мыслей</h2>
+
+            <div class="feed-search">
+
+                <form id="thought-search-form">
+                    <input
+                        type="text"
+                        id="thought-search-input"
+                        placeholder="Найти мысль..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        id="thought-search-clear-btn"
+                        hidden
+                        aria-label="Очистить поиск"
+                    >
+                        X
+                    </button>
+
+                    <button type="submit" id="thought-search-submit-btn">
+                        Найти
+                    </button>
+                </form>
+
+                <details class="feed-advanced-search">
+                    <summary>Расширенный поиск</summary>
+
+                    <div class="feed-advanced-content">
+                        <p>
+                            Дополнительные параметры поиска появятся позже.
+                        </p>
+                    </div>
+                </details>
+
+            </div>
+
+            <section class="feed-content">
+
+                <p id="feed-loading" hidden>
+                    Загружаем мысли...
+                </p>
+
+                <p id="feed-error" hidden></p>
+
+                <p id="feed-empty" hidden>
+                    По вашему запросу ничего не найдено.
+                </p>
+
+                <div id="thoughts-feed-list"></div>
+
+                <button
+                    type="button"
+                    id="feed-load-more-btn"
+                    hidden
+                >
+                    Показать ещё
+                </button>
+
+            </section>
+
+        </section>
+    </main>
+
+    <footer>
+    </footer>
+
+    <script type="module" src="js/feed.js"></script>
+
+</body>
+</html>
