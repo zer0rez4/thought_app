@@ -34,6 +34,8 @@ const resetPasswordRequest = document.querySelector('.reset-password-request');
 const resetPasswordSent = document.querySelector('.reset-password-sent');
 const checkEmailWindow = document.querySelector('.check-email');
 
+const restoreAccountSent = document.querySelector('.restore-account-sent');
+
 function resetAuthModal() {
     authWrapper.hidden = false;
     registerWrapper.hidden = true;
@@ -41,6 +43,8 @@ function resetAuthModal() {
     resetPasswordRequest.hidden = true;
     resetPasswordSent.hidden = true;
     checkEmailWindow.hidden = true;
+
+    restoreAccountSent.hidden = true
 }
 
 // ======================

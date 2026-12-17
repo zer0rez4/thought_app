@@ -362,7 +362,8 @@ header {
 
 #auth-modal .change-auth-btn,
 #auth-modal #forgot-password-btn,
-#auth-modal #back-to-login-btn {
+#auth-modal #back-to-login-btn,
+#auth-modal #restore-account-btn {
     align-self: center;
 
     padding: 5px 0;
@@ -378,7 +379,8 @@ header {
 
 #auth-modal .change-auth-btn:hover,
 #auth-modal #forgot-password-btn:hover,
-#auth-modal #back-to-login-btn:hover {
+#auth-modal #back-to-login-btn:hover,
+#auth-modal #restore-account-btn:hover {
     color: var(--color-primary-hover);
 }
 
@@ -1383,7 +1385,8 @@ header {
     text-align: center;
 }
 
-#reset-password-link {
+#reset-password-link,
+#restore-account-link {
     display: inline-block;
     padding: 12px 24px;
 
@@ -1397,7 +1400,8 @@ header {
     transition: background 0.2s ease;
 }
 
-#reset-password-link:hover {
+#reset-password-link:hover,
+#restore-account-link:hover {
     background: var(--color-primary-hover);
 }
 
@@ -1995,4 +1999,10 @@ header {
     #change-user-modal .dialog-actions {
         gap: 8px;
     }
+}
+
+.auth-extra-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 }

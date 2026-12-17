@@ -3,7 +3,8 @@ import {
     resendEmailVerification,
     loginUser,
     requestPasswordReset,
-    resendPasswordReset
+    resendPasswordReset,
+    requestAccountRestore
 } from '../js/api.js';
 
 
@@ -28,6 +29,9 @@ const resetPasswordError = document.getElementById('reset-password-error');
 const resetPasswordResendButton = document.getElementById('reset-password-resend-btn');
 const resetPasswordResendStatus = document.getElementById('reset-password-resend-status');
 const backToLoginButton = document.getElementById('back-to-login-btn');
+
+const restoreAccountButton = document.getElementById('restore-account-btn');
+const restoreAccountSent = document.querySelector('.restore-account-sent');
 
 let pendingResetEmail = '';
 let registeredEmail = '';
@@ -150,6 +154,7 @@ authForm.addEventListener('submit', async event => {
 
     loginError.textContent = '';
     loginResendButton.hidden = true;
+    restoreAccountButton.hidden = true;
 
     const formData = new FormData(authForm);
 
@@ -171,6 +176,7 @@ authForm.addEventListener('submit', async event => {
         }
         if (response.status === 403 && responseData.detail === 'account is deleted') {
             loginError.textContent = 'Аккаунт удален';
+            restoreAccountButton.hidden = false;
             return;
         }
         if (response.status === 403 && responseData.detail === 'email is not verified') {
@@ -207,7 +213,6 @@ authForm.addEventListener('submit', async event => {
 [registerForm, authForm].forEach(form => {
     form.addEventListener('input', event => {
         const input = event.target;
-
         const errorText = input.nextElementSibling;
 
         if (input.checkValidity()) {
@@ -215,9 +220,13 @@ authForm.addEventListener('submit', async event => {
             errorText.textContent = '';
         }
 
+        if (form === authForm) {
+            restoreAccountButton.hidden = true;
+            forgotPasswordButton.hidden = true;
+        }
+
         if (form === authForm && input.id === 'auth-password') {
             loginError.textContent = '';
-            forgotPasswordButton.hidden = true;
         }
     });
 });
@@ -329,4 +338,55 @@ resetPasswordResendButton.addEventListener('click', async () => {
     }
 });
 
+
+restoreAccountButton.addEventListener('click', async () => {
+    const email = authForm.querySelector('[name="email"]').value.trim();
+
+    if (!email) {
+        loginError.textContent = 'Сначала укажите электронную почту';
+        return;
+    }
+
+    restoreAccountButton.disabled = true;
+
+    try {
+        const response = await requestAccountRestore(email);
+        const responseData = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 429) {
+                loginError.textContent =
+                    'Подождите перед повторной отправкой письма';
+                return;
+            }
+
+            if (response.status === 409) {
+                loginError.textContent = 'Аккаунт уже активен';
+                restoreAccountButton.hidden = true;
+                return;
+            }
+
+            loginError.textContent =
+                'Не удалось отправить письмо. Попробуйте позже.';
+
+            console.error(responseData);
+            return;
+        }
+
+        authForm.hidden = true;
+        restoreAccountSent.hidden = false;
+
+    } catch (error) {
+        console.error(error);
+        loginError.textContent = 'Ошибка соединения с сервером';
+
+    } finally {
+        restoreAccountButton.disabled = false;
+    }
+});
+
+
+restoreAccountSent.querySelector('.close-btn').addEventListener('click', () => {
+    document.getElementById('auth-modal').close();
+});
 

@@ -123,6 +123,29 @@ async function setNewPassword(token, newPassword) {
 }
 
 
+async function requestAccountRestore(email) {
+    const response = await fetch(`${API_URL}/users/restore`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            email: email
+        })
+    });
+
+    return response;
+}
+
+
+async function confirmAccountRestore(token) {
+    const response = await fetch(
+        `${API_URL}/users/restore?token=${encodeURIComponent(token)}`
+    );
+
+    return response;
+}
+
 export {
     registerUser,
     resendEmailVerification,
@@ -130,5 +153,7 @@ export {
     refreshTokens,
     requestPasswordReset,
     resendPasswordReset,
-    setNewPassword
+    setNewPassword,
+    requestAccountRestore,
+    confirmAccountRestore
 };

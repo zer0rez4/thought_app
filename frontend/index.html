@@ -118,9 +118,15 @@
                 <input type="password" id="auth-password" name="password" autocomplete="current-password" required>
                 <small class="field-error"></small>
 
-                <button type="button" id="forgot-password-btn" hidden>
-                    Забыли пароль?
-                </button>
+                <div class="auth-extra-actions">
+                    <button type="button" id="forgot-password-btn" hidden>
+                        Забыли пароль?
+                    </button>
+
+                    <button type="button" id="restore-account-btn" hidden>
+                        Восстановить аккаунт
+                    </button>
+                </div>
 
                 <button type="button" class="change-auth-btn">
                     Еще нет аккаунта
@@ -187,6 +193,27 @@
                     Вернуться ко входу
                 </button>
             </form>
+        </div>
+
+        <div class="restore-account-sent" hidden>
+
+            <button type="button" class="close-btn" aria-label="Закрыть">
+                X
+            </button>
+
+            <div class="check-email-content">
+                <div class="check-email-icon">
+                    <span>✉</span>
+                </div>
+
+                <h2>Проверьте почту</h2>
+
+                <p class="check-email-description">
+                    Если аккаунт можно восстановить, мы отправили письмо
+                    со ссылкой для подтверждения восстановления.
+                </p>
+            </div>
+
         </div>
 
         <div class="reset-password-sent" hidden>
