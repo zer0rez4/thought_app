@@ -33,7 +33,7 @@ class ThoughtResponse(BaseModel):
     id: int
     text: str
     author: str
-    author_id: int,
+    author_id: int
     is_public: bool
 
 
