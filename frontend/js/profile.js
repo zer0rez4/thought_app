@@ -100,6 +100,54 @@ function renderThought(thought) {
         ? 'Скрыть'
         : 'Сделать публичной';
 
+    visibilityBtn.addEventListener('click', async event => {
+        event.stopPropagation();
+
+        const newVisibility = !thought.is_public;
+
+        visibilityBtn.disabled = true;
+
+        try {
+            const response = await authorizedFetch(
+                `http://127.0.0.1:8000/thoughts/${thought.id}`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        is_public: newVisibility
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`Ошибка изменения видимости: ${response.status}`);
+            }
+
+            const updatedThought = await response.json();
+
+            thought.is_public = updatedThought.is_public;
+
+            visibilityBtn.textContent = thought.is_public
+                ? 'Скрыть'
+                : 'Сделать публичной';
+
+            thoughtVisibility.textContent = thought.is_public
+                ? 'Публичная'
+                : 'Приватная';
+
+            thoughtMenu.hidden = true;
+
+        } catch (error) {
+            console.error(error);
+            thoughtsError.textContent =
+                'Не удалось изменить видимость мысли. Попробуйте позже.';
+        } finally {
+            visibilityBtn.disabled = false;
+        }
+    });
+
     const deleteBtn = document.createElement('button');
     deleteBtn.type = 'button';
     deleteBtn.classList.add('thought-menu-item', 'delete-thought-btn');
