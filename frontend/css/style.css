@@ -1377,3 +1377,251 @@
     outline-offset: 3px;
     border-radius: 3px;
 }
+
+
+/* =========================================================
+   USER PROFILE PAGE
+   ========================================================= */
+
+.user-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    width: min(700px, calc(100% - 32px));
+    margin: 80px auto;
+}
+
+
+/* =======================
+   USER INFO
+   ======================= */
+
+.user-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    padding: 28px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+}
+
+.user-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 72px;
+    height: 72px;
+
+    background: var(--color-surface-secondary);
+    border-radius: 16px;
+
+    color: var(--color-text-secondary);
+}
+
+.user-profile-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.user-profile-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: 22px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.user-profile-header p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+
+/* =======================
+   USER THOUGHTS
+   ======================= */
+
+.user-thoughts {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.user-thoughts[hidden],
+.user-thoughts [hidden] {
+    display: none;
+}
+
+.user-thoughts-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#user-thoughts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+
+/* =======================
+   THOUGHT CARDS
+   ======================= */
+
+#user-thoughts-list .thought-card {
+    padding: 22px 24px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+#user-thoughts-list .thought-card:hover {
+    background: var(--color-surface-secondary);
+    border-color: var(--color-primary);
+}
+
+#user-thoughts-list .thought-card-text {
+    margin: 0 0 16px;
+
+    color: var(--color-text);
+    font-size: 15px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+#user-thoughts-list .thought-card-author {
+    display: inline-block;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    text-decoration: none;
+
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+}
+
+#user-thoughts-list .thought-card-author:visited {
+    color: var(--color-text-secondary);
+}
+
+#user-thoughts-list .thought-card-author:hover {
+    color: var(--color-text);
+    text-shadow: 0 0 8px rgba(241, 243, 248, 0.2);
+}
+
+#user-thoughts-list .thought-card-author:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+
+/* =======================
+   LOADING / ERROR / EMPTY
+   ======================= */
+
+#user-thoughts-loading,
+#user-thoughts-error,
+#user-thoughts-empty {
+    margin: 0;
+    padding: 20px;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    text-align: center;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+}
+
+#user-thoughts-error {
+    color: var(--color-error);
+}
+
+
+/* =======================
+   LOAD MORE
+   ======================= */
+
+#user-thoughts-load-more-btn {
+    width: 100%;
+    padding: 14px 18px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+
+    color: var(--color-text);
+    font: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.2s ease;
+}
+
+#user-thoughts-load-more-btn:hover:not(:disabled) {
+    background: var(--color-surface-secondary);
+    border-color: var(--color-primary);
+}
+
+#user-thoughts-load-more-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =======================
+   RESPONSIVE
+   ======================= */
+
+@media (max-width: 600px) {
+    .user-profile {
+        gap: 24px;
+        margin: 40px auto;
+    }
+
+    .user-profile-card {
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .user-profile-avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    .user-profile-header h2 {
+        font-size: 19px;
+    }
+
+    #user-thoughts-list .thought-card {
+        padding: 18px;
+    }
+}

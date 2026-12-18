@@ -65,7 +65,7 @@ def build_thought_response(
         id = thought.id,
         text = thought.text,
         author = author_name,
-        authr_id = thought.author_id,
+        author_id = thought.author_id,
         is_public = thought.is_public
     )
 
