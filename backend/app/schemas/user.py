@@ -44,6 +44,7 @@ class UserResponse(BaseModel):
 
 class UserProfileResponse(BaseModel):
     name: str
+    is_private: bool
     thoughts: ThoughtListResponse
 
 

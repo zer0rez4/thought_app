@@ -224,5 +224,6 @@ async def get_user(
 
     return UserProfileResponse(
         name = searched_user.name,
+        is_private= searched_user.is_private,
         thoughts = thought_list
     )
