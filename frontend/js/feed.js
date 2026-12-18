@@ -102,9 +102,23 @@ function renderThought(thought) {
     thoughtText.classList.add('thought-card-text');
     thoughtText.textContent = thought.text;
 
-    const thoughtAuthor = document.createElement('span');
+    let thoughtAuthor;
+
+    if (thought.author === 'deleted user') {
+        thoughtAuthor = document.createElement('p');
+        thoughtAuthor.textContent = 'Удалённый пользователь';
+
+    } else if (thought.author_id == null) {
+        thoughtAuthor = document.createElement('p');
+        thoughtAuthor.textContent = thought.author;
+
+    } else {
+        thoughtAuthor = document.createElement('a');
+        thoughtAuthor.href = `./user.html?id=${thought.author_id}`;
+        thoughtAuthor.textContent = thought.author;
+    }
+
     thoughtAuthor.classList.add('thought-card-author');
-    thoughtAuthor.textContent = thought.author;
 
     thoughtCard.append(thoughtText, thoughtAuthor);
 

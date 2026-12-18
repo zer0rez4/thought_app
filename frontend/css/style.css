@@ -1346,3 +1346,34 @@
     flex-direction: column;
     align-items: flex-start;
 }
+
+/* =========================
+   AUTHOR LINKS
+========================= */
+
+#author-name a,
+.thought-card-author {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+}
+
+#author-name a:visited,
+.thought-card-author:visited {
+    color: var(--color-text-secondary);
+}
+
+#author-name a:hover,
+.thought-card-author:hover {
+    color: var(--color-text);
+    text-shadow: 0 0 8px rgba(241, 243, 248, 0.2);
+}
+
+#author-name a:focus-visible,
+.thought-card-author:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 3px;
+}

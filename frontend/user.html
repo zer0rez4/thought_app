@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя | THOUGHTS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1 id="logo-name">
+                <a href="./index.html">
+                    THOUGHTS
+                </a>
+            </h1>
+        </div>
+
+        <div class="account">
+            <button id="account-btn" type="button" aria-label="Аккаунт">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <circle cx="12" cy="8" r="5" />
+                    <path d="M20 21a8 8 0 0 0-16 0" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="user-profile">
+
+            <div class="user-profile-header">
+                <h2 id="user-name">Загрузка профиля...</h2>
+                <p id="user-visibility"></p>
+            </div>
+
+            <section class="user-thoughts">
+                <h3>Мысли пользователя</h3>
+
+                <p id="user-thoughts-loading" hidden>
+                    Загружаем мысли...
+                </p>
+
+                <p id="user-thoughts-error" hidden></p>
+
+                <p id="user-thoughts-empty" hidden>
+                    У пользователя пока нет публичных мыслей.
+                </p>
+
+                <div id="user-thoughts-list"></div>
+
+                <button
+                    type="button"
+                    id="user-thoughts-load-more-btn"
+                    hidden
+                >
+                    Показать ещё
+                </button>
+            </section>
+
+        </section>
+    </main>
+
+    <footer></footer>
+
+    <script type="module" src="js/user.js"></script>
+
+</body>
+</html>

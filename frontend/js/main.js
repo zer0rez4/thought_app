@@ -36,6 +36,8 @@ const checkEmailWindow = document.querySelector('.check-email');
 
 const restoreAccountSent = document.querySelector('.restore-account-sent');
 
+let pendingUserProfileId = null;
+
 function resetAuthModal() {
     authWrapper.hidden = false;
     registerWrapper.hidden = true;
@@ -96,7 +98,8 @@ accountButton.addEventListener('click', async () => {
 async function getRandomThought() {
     const thought = {
         'text': '',
-        'author': ''
+        'author': '',
+        'author_id': null
     };
     
     try {
@@ -120,6 +123,7 @@ async function getRandomThought() {
 
         thought.text = responseData['text'];
         thought.author = responseData['author'];
+        thought.author_id = responseData['author_id'];
 
         return thought;
     }
@@ -135,9 +139,54 @@ async function getRandomThought() {
 
 async function displayRadomThought() {
     const thought = await getRandomThought();
-    
+
     thoughtText.textContent = '"' + thought.text + '"';
-    thoughtAuthor.textContent = '- ' + thought.author;
+    thoughtAuthor.replaceChildren();
+
+    thoughtAuthor.append('- ');
+
+    if (thought.author === 'deleted user') {
+        thoughtAuthor.append('Удалённый пользователь');
+
+    } else if (thought.author_id === null) {
+        thoughtAuthor.append(thought.author);
+
+    } else {
+        const authorLink = document.createElement('a');
+
+        authorLink.href = `./user.html?id=${thought.author_id}`;
+        authorLink.textContent = thought.author;
+
+        authorLink.addEventListener('click', async (event) => {
+            event.preventDefault();
+
+            pendingUserProfileId = thought.author_id;
+
+            try {
+                const response = await authorizedFetch(
+                    'http://127.0.0.1:8000/users/me'
+                );
+
+                if (response.ok) {
+                    window.location.href = authorLink.href;
+                    return;
+                }
+
+                if (response.status === 401) {
+                    resetAuthModal();
+                    authDialog.showModal();
+                    return;
+                }
+
+                console.error(response.status);
+
+            } catch (error) {
+                console.error(error);
+            }
+        });
+
+        thoughtAuthor.append(authorLink);
+    }
 }
 
 startButton.addEventListener('click', () => {
