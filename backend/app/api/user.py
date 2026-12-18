@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status, HTTPException, Depends, Query
-from sqlalchemy import and_, select
+from sqlalchemy import and_, select, false
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -182,12 +182,6 @@ async def get_user(
 
     searched_user = await get_user_by_id(db=db, user_id=user_id)
 
-    if searched_user.is_private and searched_user.id != user.id:
-            raise HTTPException(
-                status_code = status.HTTP_403_FORBIDDEN,
-                detail = 'account is private'
-            )
-
     query = (
         select(ThoughtBase)
         .options(selectinload(ThoughtBase.author))
@@ -197,6 +191,9 @@ async def get_user(
         query = query.where(
             ThoughtBase.author_id == searched_user.id
         )
+
+    elif searched_user.is_private:
+        query = query.where(false())
 
     else:
         query = query.where(
