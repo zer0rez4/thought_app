@@ -16,31 +16,50 @@ A lightweight frontend for the Thoughts API, built with HTML, CSS, and vanilla J
 
 ## 🏗️ Architecture
 
-The frontend is organized into separate pages and JavaScript modules based on their responsibilities.
+The frontend is organized into separate pages, stylesheets, and JavaScript modules based on their responsibilities.
 
 ### Pages
 
 - `index.html` — Main application page with random public thoughts, authentication dialogs, and thought creation.
-- `profile.html` — User profile with account information and personal thought management.
+- `profile.html` — Personal account page with user information, privacy settings, account management, and personal thought management.
+- `thoughts.html` — General thoughts feed with search functionality and pagination.
+- `user.html` — User profile page displaying profile information, visibility status, and accessible thoughts.
 - `verify-email.html` — Dedicated email verification page with status messages for successful verification and errors.
-- `reset-password.html` — Dedicated password reset page where users can set a new password using a token received by email.
+- `reset-password.html` — Password reset page where users can set a new password using a token received by email.
+- `restore-account.html` — Account restoration page for users who want to recover a previously deactivated account.
 
 ### Styles
 
-- `css/style.css` — Global styles, page layouts, modal windows, forms, buttons, and responsive components.
+The CSS is split into separate files according to their responsibilities:
 
-The interface uses a consistent dark theme with reusable design tokens, interactive states, and custom-styled forms.
+| File | Responsibility |
+|---|---|
+| `css/style.css` | Main stylesheet that imports all other CSS files |
+| `css/variables.css` | Global design tokens and CSS custom properties |
+| `css/base.css` | Global styles, reset rules, and common elements |
+| `css/layout.css` | Header, navigation, and page layout |
+| `css/buttons.css` | Shared button styles |
+| `css/thoughts.css` | Thought cards, feed, search, and thought management |
+| `css/auth.css` | Authentication dialogs and related components |
+| `css/profile.css` | Personal profile page and account settings |
+| `css/pages.css` | Email verification, password reset, and account restoration pages |
+| `css/animations.css` | Modal and backdrop animations |
+
+The interface uses a consistent dark theme with reusable design tokens, interactive states, and responsive layouts.
 
 ### JavaScript Modules
 
-- `js/main.js` — Main page logic, DOM interactions, authentication state handling, and modal management.
-- `js/api.js` — Centralized API requests for authentication and password management.
+- `js/main.js` — Main page logic, random thought loading, author navigation, DOM interactions, and modal management.
+- `js/api.js` — Centralized API requests.
 - `js/auth.js` — Authentication workflows, including registration, login, email verification requests, password reset requests, and email resending.
 - `js/session.js` — Session management, token storage, automatic access token renewal, and authorized requests.
 - `js/thoughts.js` — Thought creation and related frontend interactions.
-- `js/profile.js` — Profile data loading, personal thoughts, pagination, editing, and deletion.
+- `js/profile.js` — Personal profile management, account settings, personal thoughts, pagination, editing, and deletion.
+- `js/feed.js` — General thoughts feed, search, pagination, and thought rendering.
+- `js/user.js` — User profile loading, profile visibility handling, thought rendering, and pagination.
 - `js/verify-email.js` — Email verification page logic, including token extraction and verification result handling.
 - `js/reset-password.js` — Password reset page logic, including token extraction, password validation, and new password submission.
+- `js/restore-account.js` — Account restoration page logic and restoration request handling.
 
 The frontend uses native JavaScript modules without additional frameworks or build tools.
 
@@ -64,13 +83,13 @@ python -m http.server 5500 --directory frontend
 
 Then open:
 
-http://127.0.0.1:5500
+`http://127.0.0.1:5500`
 
 Make sure the backend is running before using features that require API communication.
 
 ## 🔐 Authentication and Session Management
 
-The frontend implements JWT-based authentication with email verification and password recovery.
+The frontend implements JWT-based authentication with email verification, session management, and password recovery.
 
 ### Registration and Email Verification
 
@@ -93,6 +112,8 @@ Users can also request another verification email if necessary.
 
 The `session.js` module centralizes authorized requests and handles token renewal. It also prevents multiple simultaneous refresh requests from being executed unnecessarily.
 
+The frontend also supports logging out from the current session and terminating all active sessions.
+
 ### Password Reset
 
 The frontend implements a complete password recovery workflow.
@@ -107,26 +128,72 @@ The frontend implements a complete password recovery workflow.
 
 Users can also request another password reset email.
 
+### Account Restoration
+
+Users can restore previously deactivated accounts.
+
+1. A user initiates the account restoration process.
+2. The backend provides a restoration link.
+3. The user opens the dedicated `restore-account.html` page.
+4. The frontend extracts the restoration token from the URL.
+5. The token is submitted to the backend.
+6. The page displays the restoration result.
+
 ## 💭 Thought Management
 
-Authenticated users can manage their personal thoughts through the profile page.
+The frontend provides functionality for creating, viewing, editing, and managing thoughts.
 
-Implemented functionality includes:
+### Thought Creation
 
-- Creating thoughts with public or private visibility.
-- Viewing personal thoughts.
-- Loading thoughts in paginated batches.
-- Editing existing thoughts.
-- Deleting thoughts.
+- Create thoughts through a dedicated modal window.
+- Choose whether a thought should be public or private.
+- Display a success state after successful creation.
 
-The main page also allows users to explore random public thoughts.
+### Personal Thoughts
 
-## 📡 Backend Communication
+On the personal profile page, users can:
 
-The frontend communicates with the FastAPI backend through HTTP requests using the native Fetch API.
+- View their own thoughts.
+- Load additional thoughts using pagination.
+- Edit existing thoughts.
+- Delete thoughts.
+- Change thought visibility between public and private.
 
-API requests are centralized in `api.js`, while authenticated requests are handled through `session.js`.
+### General Feed
 
-Authentication is required for protected operations, while public thoughts can be accessed without signing in.
+The general feed allows authorized users to:
 
-For backend setup, API endpoints, and testing instructions, see the [Backend README](../backend/README.md).
+- Browse public thoughts.
+- Search for thoughts.
+- Navigate through results using pagination.
+- Open author profiles directly from thought cards.
+
+### User Profiles
+
+Users can visit other users' profiles and view their publicly available information and thoughts.
+
+Profile visibility is respected by the backend:
+
+- Public profiles display publicly available thoughts.
+- Private profiles hide their thoughts from other users.
+- Users can still view their own thoughts, including private ones.
+
+## 🔗 Backend Integration
+
+The frontend communicates with the Thoughts API using the Fetch API.
+
+- Public and protected API requests.
+- JWT authentication through access tokens.
+- Automatic access token renewal.
+- Email verification and password recovery workflows.
+- Thought creation and management.
+- User profile and privacy management.
+
+The backend is responsible for authentication, authorization, data validation, and access control. The frontend handles user interactions and displays API responses.
+
+## 📌 Notes
+
+- No frontend frameworks or build tools are required.
+- JavaScript is organized using native ES Modules.
+- The application requires a running backend for API-dependent functionality.
+- API URL and CORS settings must match the local development environment.
