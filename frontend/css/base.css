@@ -1,9 +1,9 @@
+/* =========================================================
+   GLOBAL RESET
+   ========================================================= */
+
 * {
     box-sizing: border-box;
-}
-
-[hidden] {
-    display: none !important;
 }
 
 html,
@@ -11,6 +11,11 @@ body {
     min-height: 100%;
     margin: 0;
 }
+
+
+/* =========================================================
+   GLOBAL ELEMENTS
+   ========================================================= */
 
 body {
     background-color: var(--color-background);
@@ -29,6 +34,15 @@ button {
     cursor: pointer;
 }
 
+
+/* =========================================================
+   GLOBAL STATES
+   ========================================================= */
+
+[hidden] {
+    display: none !important;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -36,6 +50,11 @@ textarea:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 3px;
 }
+
+
+/* =========================================================
+   PAGE STRUCTURE
+   ========================================================= */
 
 main {
     min-height: calc(100vh - 64px);

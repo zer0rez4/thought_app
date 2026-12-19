@@ -1,6 +1,8 @@
 /* =========================================================
-   7. AUTHENTICATION MODAL
+   AUTHENTICATION MODAL
    ========================================================= */
+
+/* Modal */
 
 #auth-modal {
     width: calc(100% - 32px);
@@ -30,9 +32,9 @@
 }
 
 
-/* ---------------------------------------------------------
-   7.1. FORMS AND FIELDS
-   --------------------------------------------------------- */
+/* =========================================================
+   AUTHENTICATION FORMS
+   ========================================================= */
 
 #auth-modal form {
     display: flex;
@@ -95,11 +97,11 @@
 }
 
 
-/* ---------------------------------------------------------
-   7.2. FORM ACTIONS
-   --------------------------------------------------------- */
+/* =========================================================
+   AUTHENTICATION ACTIONS
+   ========================================================= */
 
-/* Links between login and registration forms */
+/* Form navigation */
 
 #auth-modal .change-auth-btn,
 #auth-modal #forgot-password-btn,
@@ -125,7 +127,7 @@
     color: var(--color-primary-hover);
 }
 
-/* Dialog action buttons */
+/* Dialog actions */
 
 #auth-modal .dialog-actions {
     display: flex;
@@ -136,7 +138,6 @@
 
 #auth-modal .dialog-actions button[type="submit"] {
     flex: 1;
-
     padding: 12px;
 
     border: none;
@@ -152,12 +153,16 @@
     background-color: var(--color-primary-hover);
 }
 
+.auth-extra-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
 
-/* ---------------------------------------------------------
-   7.3. PASSWORD RESET
-   --------------------------------------------------------- */
 
-/* Request reset form */
+/* =========================================================
+   PASSWORD RESET REQUEST
+   ========================================================= */
 
 #auth-modal .reset-password-request form {
     gap: 14px;
@@ -180,7 +185,10 @@
     flex-shrink: 0;
 }
 
-/* Reset email sent state */
+
+/* =========================================================
+   PASSWORD RESET SENT
+   ========================================================= */
 
 #auth-modal .reset-password-sent {
     display: flex;
@@ -190,10 +198,6 @@
 
     position: relative;
     padding: 12px 4px;
-}
-
-#auth-modal .reset-password-sent[hidden] {
-    display: none;
 }
 
 #auth-modal .reset-password-sent > .close-btn {
@@ -227,9 +231,9 @@
 }
 
 
-/* ---------------------------------------------------------
-   7.4. EMAIL VERIFICATION
-   --------------------------------------------------------- */
+/* =========================================================
+   EMAIL VERIFICATION
+   ========================================================= */
 
 #auth-modal .check-email {
     display: flex;
@@ -241,8 +245,8 @@
     padding: 12px 4px;
 }
 
-#auth-modal .check-email[hidden] {
-    display: none;
+#auth-modal .check-email .close-btn {
+    align-self: flex-end;
 }
 
 .check-email-content {
@@ -302,7 +306,10 @@
     text-align: center;
 }
 
-/* Information card */
+
+/* =========================================================
+   EMAIL VERIFICATION INFO
+   ========================================================= */
 
 .check-email-info {
     width: 100%;
@@ -348,7 +355,10 @@
     line-height: 1.7;
 }
 
-/* Resend email */
+
+/* =========================================================
+   EMAIL RESEND
+   ========================================================= */
 
 .check-email-resend {
     display: flex;
@@ -404,33 +414,24 @@
 }
 
 
-/* ---------------------------------------------------------
-   7.5. CLOSE BUTTON
-   --------------------------------------------------------- */
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
 
-.close-btn {
-    display: grid;
-    place-items: center;
+@media (max-width: 480px) {
+    #auth-modal {
+        padding: 28px 22px;
+    }
 
-    width: 44px;
-    height: 44px;
+    .check-email-content h2 {
+        font-size: 23px;
+    }
 
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
+    #auth-modal .reset-password-request p {
+        font-size: 13px;
+    }
 
-    background: transparent;
-    color: var(--color-text-secondary);
-
-    transition:
-        color 0.2s,
-        background-color 0.2s;
-}
-
-.close-btn:hover {
-    background-color: var(--color-surface-secondary);
-    color: var(--color-text);
-}
-
-#auth-modal .check-email .close-btn {
-    align-self: flex-end;
+    #auth-modal .reset-password-sent {
+        gap: 20px;
+    }
 }

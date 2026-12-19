@@ -1,5 +1,6 @@
+
 /* =========================================================
-   THOUGHT PAGE
+   1. RANDOM THOUGHT PAGE
    ========================================================= */
 
 .thought-page {
@@ -62,8 +63,10 @@
 
 
 /* =========================================================
-   FEED PAGE
+   2. GENERAL THOUGHT FEED
    ========================================================= */
+
+/* Page layout */
 
 .feed-page {
     display: flex;
@@ -86,7 +89,8 @@
     font-weight: 500;
 }
 
-/* Search */
+
+/* Search form */
 
 .feed-search {
     width: 100%;
@@ -169,6 +173,7 @@
     color: var(--color-text);
 }
 
+
 /* Advanced search */
 
 .feed-advanced-search {
@@ -201,6 +206,7 @@
     color: var(--color-text-muted);
 }
 
+
 /* Feed content */
 
 .feed-content {
@@ -227,7 +233,8 @@
     color: var(--color-error);
 }
 
-/* Thought cards */
+
+/* Feed thought cards */
 
 #thoughts-feed-list {
     display: flex;
@@ -272,7 +279,8 @@
     text-align: right;
 }
 
-/* Load more */
+
+/* Feed pagination */
 
 #feed-load-more-btn {
     margin-top: 28px;
@@ -298,9 +306,434 @@
     color: var(--color-text);
 }
 
-/* Responsive */
+
+/* =========================================================
+   3. THOUGHT AUTHOR LINKS
+   ========================================================= */
+
+#author-name a,
+.thought-card-author {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+
+    transition:
+        color 0.2s ease,
+        text-shadow 0.2s ease;
+}
+
+#author-name a:visited,
+.thought-card-author:visited {
+    color: var(--color-text-secondary);
+}
+
+#author-name a:hover,
+.thought-card-author:hover {
+    color: var(--color-text);
+    text-shadow: 0 0 8px rgba(241, 243, 248, 0.2);
+}
+
+#author-name a:focus-visible,
+.thought-card-author:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+
+/* =========================================================
+   4. THOUGHT CREATION AND EDITING MODALS
+   ========================================================= */
+
+/* Modal containers */
+
+#thought-create-modal,
+#thought-edit-modal {
+    width: calc(100% - 32px);
+    max-width: 560px;
+    margin: auto;
+    padding: 36px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+#thought-create-modal::backdrop,
+#thought-edit-modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+
+/* Forms */
+
+#thought-create-modal form,
+#thought-edit-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#thought-create-modal h2,
+#thought-edit-modal h2 {
+    margin: 0 0 12px;
+
+    font-size: 26px;
+    font-weight: 500;
+    text-align: center;
+}
+
+#thought-create-modal textarea,
+#thought-edit-modal textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+
+    resize: vertical;
+
+    transition: border-color 0.2s, outline 0.2s;
+}
+
+#thought-create-modal textarea::placeholder,
+#thought-edit-modal textarea::placeholder {
+    color: var(--color-text-muted);
+}
+
+#thought-create-modal textarea:focus,
+#thought-edit-modal textarea:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+#thought-create-modal label:not(.thought-privacy-option) {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+
+/* Modal actions */
+
+#thought-create-modal .dialog-actions,
+#thought-edit-modal .dialog-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 12px;
+}
+
+#thought-create-modal .dialog-actions button[type="submit"],
+#thought-edit-modal .dialog-actions button[type="submit"] {
+    flex: 1;
+
+    padding: 12px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--color-primary);
+    color: white;
+
+    font-size: 14px;
+
+    transition: background-color 0.2s;
+}
+
+#thought-create-modal .dialog-actions button[type="submit"]:hover,
+#thought-edit-modal .dialog-actions button[type="submit"]:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* Edit modal error */
+
+#thought-edit-error {
+    color: var(--color-error);
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   5. THOUGHT PRIVACY OPTION
+   ========================================================= */
+
+#thought-create-modal .thought-privacy-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+    background-color: var(--color-surface-secondary);
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+#thought-create-modal .thought-privacy-option input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   6. THOUGHT CREATION SUCCESS STATE
+   ========================================================= */
+
+.created-thought-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+
+    text-align: center;
+}
+
+.created-thought-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+
+    border-radius: 50%;
+
+    background-color: rgba(34, 197, 94, 0.12);
+    color: var(--color-success);
+}
+
+.created-thought-info h2 {
+    margin: 0;
+
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.created-thought-description {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#created-thought-close-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--color-primary);
+    color: white;
+
+    font-size: 14px;
+
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#created-thought-close-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* =========================================================
+   7. PERSONAL THOUGHTS
+   ========================================================= */
+
+/* Section layout */
+
+.my-thoughts-section {
+    margin-top: 45px;
+}
+
+.my-thoughts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 24px;
+}
+
+.my-thoughts-header h2 {
+    margin: 0;
+}
+
+#thoughts-count {
+    color: var(--color-text-muted);
+}
+
+.my-thoughts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* Thought cards */
+
+.thought-card {
+    position: relative;
+
+    padding: 26px 28px 18px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+}
+
+.thought-card-text {
+    margin: 0;
+
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.thought-card-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 20px;
+
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.thoughts-empty {
+    color: var(--color-text-muted);
+}
+
+
+/* Personal thoughts pagination */
+
+#load-more-thoughts-btn {
+    width: 100%;
+    margin-top: 20px;
+}
+
+#load-more-thoughts-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Thought menu */
+
+.thought-menu-wrapper {
+    position: relative;
+}
+
+.thought-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 24px;
+    padding: 0;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: var(--color-text-muted);
+
+    font-size: 17px;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+}
+
+.thought-menu-btn:hover {
+    background: var(--color-surface-secondary);
+    color: var(--color-text);
+}
+
+.thought-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 5px);
+    z-index: 10;
+
+    width: 155px;
+    padding: 4px;
+
+    background: var(--color-surface);
+    border-radius: 9px;
+
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.thought-menu-item {
+    display: block;
+
+    width: 100%;
+    padding: 8px 10px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: var(--color-text);
+
+    text-align: left;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.thought-menu-item:hover {
+    background: var(--color-surface-secondary);
+}
+
+
+/* Delete thought button */
+
+.profile-page .thought-menu .delete-thought-btn {
+    border: 1px solid var(--color-error);
+
+    color: var(--color-error);
+    background: transparent;
+}
+
+.profile-page .thought-menu .delete-thought-btn:hover {
+    border-color: var(--color-error);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+
+/* =========================================================
+   8. RESPONSIVE STYLES
+   ========================================================= */
 
 @media (max-width: 600px) {
+    /* Feed */
+
     .feed-page {
         padding: 36px 16px 60px;
     }
@@ -324,5 +757,20 @@
 
     #thoughts-feed-list .thought-card-text {
         font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Modals */
+
+    #thought-create-modal,
+    #thought-edit-modal {
+        padding: 28px 22px;
+    }
+
+    /* Random thought */
+
+    #thought-text {
+        font-size: 23px;
     }
 }

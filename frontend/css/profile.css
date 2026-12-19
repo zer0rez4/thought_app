@@ -1,0 +1,530 @@
+/* =========================================================
+   PROFILE PAGE
+   ========================================================= */
+
+.profile-page {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    width: min(600px, calc(100% - 32px));
+    margin: 80px auto;
+}
+
+
+/* Profile card */
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    padding: 28px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 72px;
+    height: 72px;
+
+    background: var(--color-surface-secondary);
+    border-radius: 16px;
+
+    color: var(--color-text);
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.profile-info h2 {
+    margin: 0;
+}
+
+.profile-info p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+
+/* Profile sections */
+
+.profile-actions,
+.profile-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.profile-actions h2,
+.profile-settings h2 {
+    margin: 0;
+    color: var(--color-text);
+}
+
+
+/* Profile buttons */
+
+.profile-page button {
+    width: 100%;
+    padding: 14px 18px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+
+    color: var(--color-text);
+    font: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+}
+
+.profile-page button:hover {
+    background: var(--color-surface-secondary);
+    border-color: var(--color-primary);
+}
+
+.profile-settings .profile-actions {
+    gap: 10px;
+}
+
+.profile-settings #delete-account-btn {
+    color: var(--color-error);
+}
+
+
+/* Profile header actions */
+
+.profile-header-actions button {
+    padding: 10px 16px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+    color: var(--color-text);
+    font: inherit;
+
+    cursor: pointer;
+}
+
+.profile-header-actions button:hover {
+    background: var(--color-surface-secondary);
+}
+
+
+/* =========================================================
+   CHANGE PASSWORD MODAL
+   ========================================================= */
+
+#change-password-modal {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    margin: auto;
+    padding: 32px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+#change-password-modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+
+/* Content */
+
+.change-password-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.change-password-dialog h2 {
+    margin: 0;
+
+    font-size: 24px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.change-password-dialog p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.65;
+    text-align: center;
+}
+
+
+/* Status */
+
+.password-reset-status {
+    display: block;
+    min-height: 18px;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    text-align: center;
+}
+
+.password-reset-status.success {
+    color: var(--color-success);
+}
+
+.password-reset-status.error {
+    color: var(--color-error);
+}
+
+
+/* Actions */
+
+#change-password-modal .dialog-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 6px;
+}
+
+#change-password-resend-btn {
+    flex: 1;
+    padding: 12px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background: var(--color-surface-secondary);
+    color: var(--color-text);
+
+    font-size: 14px;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+}
+
+#change-password-resend-btn:hover:not(:disabled) {
+    background: var(--color-surface);
+    border-color: var(--color-primary);
+}
+
+#change-password-resend-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* Close button */
+
+#change-password-modal .close-btn {
+    flex-shrink: 0;
+    padding: 0;
+
+    font-size: 14px;
+}
+
+
+/* Animation */
+
+#change-password-modal[open] {
+    animation: modal-appear 0.25s ease-out;
+}
+
+#change-password-modal[open]::backdrop {
+    animation: backdrop-appear 0.25s ease-out;
+}
+
+
+/* =========================================================
+   CHANGE USER MODAL
+   ========================================================= */
+
+#change-user-modal {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    margin: auto;
+    padding: 32px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+#change-user-modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+
+/* Content */
+
+.change-user-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.change-user-dialog h2 {
+    margin: 0;
+
+    font-size: 24px;
+    font-weight: 500;
+    text-align: center;
+}
+
+
+/* User name field */
+
+.change-user-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.change-user-field label {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.change-user-field input {
+    width: 100%;
+    padding: 12px 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    outline: none;
+
+    background: var(--color-surface-secondary);
+    color: var(--color-text);
+
+    font-family: inherit;
+    font-size: 14px;
+
+    transition: border-color 0.2s;
+}
+
+.change-user-field input:focus {
+    border-color: var(--color-primary);
+}
+
+.change-user-field input::placeholder {
+    color: var(--color-text-muted);
+}
+
+
+/* Privacy switch */
+
+.change-user-privacy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background: var(--color-surface-secondary);
+}
+
+.change-user-privacy-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.change-user-privacy-info span {
+    font-size: 14px;
+}
+
+.change-user-privacy-info small {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.privacy-switch {
+    position: relative;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 24px;
+}
+
+.privacy-switch input {
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.privacy-switch-slider {
+    position: absolute;
+    inset: 0;
+
+    border-radius: 20px;
+    background: var(--color-border);
+
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.privacy-switch-slider::before {
+    content: "";
+
+    position: absolute;
+    left: 3px;
+    bottom: 3px;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background: var(--color-text);
+
+    transition: transform 0.2s;
+}
+
+.privacy-switch input:checked + .privacy-switch-slider {
+    background: var(--color-primary);
+}
+
+.privacy-switch input:checked + .privacy-switch-slider::before {
+    transform: translateX(18px);
+}
+
+.privacy-switch input:focus-visible + .privacy-switch-slider {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+
+/* Status */
+
+.change-user-status {
+    display: block;
+    min-height: 18px;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    text-align: center;
+}
+
+.change-user-status.success {
+    color: var(--color-success);
+}
+
+.change-user-status.error {
+    color: var(--color-error);
+}
+
+
+/* Actions */
+
+#change-user-modal .dialog-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 4px;
+}
+
+#change-user-submit-btn {
+    flex: 1;
+    padding: 12px;
+
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+
+    background: var(--color-primary);
+    color: white;
+
+    font-size: 14px;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+}
+
+#change-user-submit-btn:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+}
+
+#change-user-submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* Close button */
+
+#change-user-modal .close-btn {
+    flex-shrink: 0;
+    padding: 0;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 600px) {
+    .profile-page {
+        margin: 40px auto;
+        gap: 24px;
+    }
+
+    .profile-card {
+        padding: 20px;
+        gap: 16px;
+    }
+
+    .profile-avatar {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+@media (max-width: 480px) {
+    #change-password-modal,
+    #change-user-modal {
+        padding: 28px 22px;
+    }
+
+    .change-password-dialog h2,
+    .change-user-dialog h2 {
+        font-size: 22px;
+    }
+
+    #change-password-modal .dialog-actions,
+    #change-user-modal .dialog-actions {
+        gap: 8px;
+    }
+}
