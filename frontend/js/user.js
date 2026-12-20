@@ -1,11 +1,10 @@
-
 import { authorizedFetch } from './session.js';
+import { API_URL } from './api.js';
 
 // =======================
 // CONFIG
 // =======================
 
-const API_URL = 'http://127.0.0.1:8000';
 const PAGE_SIZE = 20;
 
 

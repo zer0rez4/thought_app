@@ -1,4 +1,5 @@
 import { refreshTokens } from './api.js';
+import { API_URL } from './api.js';
 
 // =======================
 // TOKEN MANAGEMENT
@@ -42,7 +43,7 @@ async function logout() {
     }
 
     const response = await fetch(
-        'http://127.0.0.1:8000/auth/logout',
+        `${API_URL}/auth/logout`,
         {
             method: 'POST',
             headers: {
@@ -64,7 +65,7 @@ async function logout() {
 
 async function logoutAll() {
     const response = await authorizedFetch(
-        'http://127.0.0.1:8000/auth/logout/all',
+        `${API_URL}/auth/logout/all`,
         {
             method: 'POST'
         }

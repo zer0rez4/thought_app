@@ -10,6 +10,8 @@ import {
     resendPasswordReset
 } from './api.js';
 
+import { API_URL } from './api.js';
+
 const thoughtsList = document.getElementById('my-thoughts-list');
 const thoughtsCount = document.getElementById('thoughts-count');
 const thoughtsEmpty = document.getElementById('thoughts-empty');
@@ -109,7 +111,7 @@ function renderThought(thought) {
 
         try {
             const response = await authorizedFetch(
-                `http://127.0.0.1:8000/thoughts/${thought.id}`,
+                `${API_URL}/thoughts/${thought.id}`,
                 {
                     method: 'PATCH',
                     headers: {
@@ -164,7 +166,7 @@ function renderThought(thought) {
 
         try {
             const response = await authorizedFetch(
-                `http://127.0.0.1:8000/thoughts/${thought.id}`,
+                `${API_URL}/thoughts/${thought.id}`,
                 {
                     method: 'DELETE'
                 }
@@ -238,7 +240,7 @@ async function loadMyThoughts() {
         thoughtsError.textContent = '';
 
         const response = await authorizedFetch(
-            `http://127.0.0.1:8000/thoughts/my?limit=${THOUGHTS_LIMIT}&offset=${thoughtsOffset}`
+            `${API_URL}/thoughts/my?limit=${THOUGHTS_LIMIT}&offset=${thoughtsOffset}`
         );
 
         if (!response.ok) {
@@ -283,7 +285,7 @@ document.addEventListener('click', () => {
 async function loadProfile() {
     try {
         const response = await authorizedFetch(
-            'http://127.0.0.1:8000/users/me'
+            `${API_URL}/users/me`
         );
 
         if (!response.ok) {
@@ -321,7 +323,7 @@ thoughtEditForm.addEventListener('submit', async event => {
 
     try {
         const response = await authorizedFetch(
-            `http://127.0.0.1:8000/thoughts/${editingThought.id}`,
+            `${API_URL}/thoughts/${editingThought.id}`,
             {
                 method: 'PATCH',
                 headers: {
@@ -417,7 +419,7 @@ deleteAccountBtn.addEventListener('click', async () => {
 
     try {
         const response = await authorizedFetch(
-            'http://127.0.0.1:8000/users/me',
+            `${API_URL}/users/me`,
             {
                 method: 'DELETE'
             }
@@ -567,7 +569,7 @@ changeUserForm.addEventListener('submit', async event => {
 
     try {
         const response = await authorizedFetch(
-            'http://127.0.0.1:8000/users/me',
+            `${API_URL}/users/me`,
             {
                 method: 'PATCH',
                 headers: {

@@ -1,3 +1,6 @@
+import { API_URL } from "./api.js";
+
+
 const verifyEmailIcon = document.getElementById('verify-email-icon');
 const verifyEmailTitle = document.getElementById('verify-email-title');
 const verifyEmailMessage = document.getElementById('verify-email-message');
@@ -30,7 +33,7 @@ async function verifyEmail() {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/auth/verify-email?token=${encodeURIComponent(token)}`
+            `${API_URL}/auth/verify-email?token=${encodeURIComponent(token)}`
         );
 
         const data = await response.json();

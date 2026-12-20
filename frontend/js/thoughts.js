@@ -1,4 +1,5 @@
 import { authorizedFetch } from './session.js';
+import { API_URL } from './api.js';
 
 
 const thoughtCreateForm = document.getElementById('thought-create-form');
@@ -23,7 +24,7 @@ thoughtCreateForm.addEventListener('submit', async event => {
 
     try {
         const response = await authorizedFetch(
-            'http://127.0.0.1:8000/thoughts',
+            `${API_URL}/thoughts`,
             {
                 method: 'POST',
                 headers: {

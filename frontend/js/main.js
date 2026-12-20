@@ -1,6 +1,7 @@
 import './auth.js'
 import './thoughts.js';
 import { authorizedFetch } from './session.js';
+import { API_URL } from './api.js';
 
 // =======================
 // DOM ELEMENTS
@@ -58,7 +59,7 @@ accountButton.addEventListener('click', async () => {
 
     try {
         const response = await authorizedFetch(
-            'http://127.0.0.1:8000/users/me'
+            `${API_URL}/users/me`
         );
 
         if (response.ok) {
@@ -103,7 +104,7 @@ async function getRandomThought() {
     };
     
     try {
-        const response = await fetch('http://127.0.0.1:8000/thoughts/random', {
+        const response = await fetch(`${API_URL}/thoughts/random`, {
             method: 'GET'
         });
 
@@ -164,7 +165,7 @@ async function displayRadomThought() {
 
             try {
                 const response = await authorizedFetch(
-                    'http://127.0.0.1:8000/users/me'
+                    `${API_URL}/users/me`
                 );
 
                 if (response.ok) {
@@ -209,7 +210,7 @@ searchButton.addEventListener('click', async() => {
 
     try {
         const response = await authorizedFetch(
-            'http://127.0.0.1:8000/users/me'
+            `${API_URL}/users/me`
         );
 
         if (response.ok) {
@@ -247,7 +248,7 @@ searchButton.addEventListener('click', async() => {
 // =======================
 createButton.addEventListener('click', async () => {
     const response = await authorizedFetch(
-        'http://127.0.0.1:8000/users/me'
+        `${API_URL}/users/me`
     );
 
     if (!response.ok) {
