@@ -14,7 +14,8 @@ from tests.helpers.requests import (
     update_user,
     delete_user,
     get_user,
-    send_account_restore_request
+    send_account_restore_request,
+    create_thought
 )
 from tests.utils.tokens import get_access_token
 
@@ -306,14 +307,27 @@ async def test_get_users_userid_private_account(client, authenticated_user):
         is_private=True
     )
 
+    await create_thought(
+        client,
+        access_token=user_1['access_token']
+    )
+
     response = await get_user(
-        client, 
+        client,
         user_2['access_token'],
         user_id=user_1['user'].id
     )
 
-    assert response.status_code == 403
-    assert response.json()['detail'] == 'account is private'
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data['name'] == user_1['user'].name
+    assert data['is_private'] is True
+
+    assert data['thoughts']['items'] == []
+    assert data['thoughts']['total'] == 0
+    assert data['thoughts']['has_next'] is False
 
 
 @pytest.mark.asyncio

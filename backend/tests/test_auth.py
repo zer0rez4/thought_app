@@ -99,7 +99,7 @@ async def test_register_existing_email(
 
     response = await register_user(client)
 
-    assert response.status_code == 400
+    assert response.status_code == 409
     assert response.json()["detail"] == "User already exists"
 
     send_mock.assert_awaited_once()
@@ -120,7 +120,7 @@ async def test_register_existing_email_different_case(
 
     response = await register_user(client, email="TEST@gmail.com")
 
-    assert response.status_code == 400
+    assert response.status_code == 409
     assert response.json()["detail"] == "User already exists"
 
     send_mock.assert_awaited_once()
