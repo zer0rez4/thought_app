@@ -7,6 +7,8 @@ class Settings(BaseSettings):
         extra='ignore'
     )
 
+    FRONTEND_URL: str
+
     SECRET_KEY: str
     ALGORITHM: str = 'HS256'
 
