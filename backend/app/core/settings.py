@@ -7,8 +7,6 @@ class Settings(BaseSettings):
         extra='ignore'
     )
 
-    FRONTEND_URL: str
-
     SECRET_KEY: str
     ALGORITHM: str = 'HS256'
 
@@ -31,6 +29,8 @@ class Settings(BaseSettings):
     RESTORE_ACCOUNT_URL: str
 
     SQLALCHEMY_DATABASE_URL: str
-    TEST_SQLALCHEMY_DATABASE_URL: str
+    TEST_SQLALCHEMY_DATABASE_URL: str | None = None
+
+    FRONTEND_URL: str
 
 settings = Settings()
