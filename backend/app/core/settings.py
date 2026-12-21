@@ -18,11 +18,8 @@ class Settings(BaseSettings):
     RESEND_RESET_PASSWORD_COOLDOWN_SECONDS: int = 600
     RESEND_RESTORE_ACCOUNT_COOLDOWN_SECONDS: int = 600
 
-    SMTP_HOST: str
-    SMTP_PORT: int
-    SMTP_USER: str
-    SMTP_PASSWORD: str
-    SMTP_FROM: str
+    RESEND_API_KEY: str
+    EMAIL_FROM: str
 
     VERIFY_EMAIL_URL: str
     RESET_PASSWORD_URL: str

@@ -1,6 +1,4 @@
-import aiosmtplib
-
-from email.message import EmailMessage
+import resend
 
 from app.core.settings import settings
 from app.utils.templates import render_email_template
@@ -12,30 +10,18 @@ async def send_email(
         text_body: str,
         html_body: str
 ) -> None:
-    message = EmailMessage()
 
-    message["From"] = settings.SMTP_FROM
-    message["To"] = recipient
-    message["Subject"] = subject
+    resend.api_key = settings.RESEND_API_KEY
 
-    message.set_content(
-        text_body, 
-        charset="utf-8"
-    )
+    params = {
+        "from": settings.EMAIL_FROM,
+        "to": [recipient],
+        "subject": subject,
+        "text": text_body,
+        "html": html_body
+    }
 
-    message.add_alternative(
-        html_body,
-        subtype='html'
-    )
-
-    await aiosmtplib.send(
-        message,
-        hostname=settings.SMTP_HOST,
-        port=settings.SMTP_PORT,
-        start_tls=True,
-        username=settings.SMTP_USER,
-        password=settings.SMTP_PASSWORD
-    )
+    resend.Emails.send(params)
 
 
 async def send_action_email(
