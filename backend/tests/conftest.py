@@ -20,9 +20,10 @@ from tests.factories.user import create_user_in_db
 from tests.factories.thought import create_thought_in_db
 
 
-@pytest.fixture(scope="session")
-def event_loop_policy():
-    return asyncio.WindowsSelectorEventLoopPolicy()
+def pytest_asyncio_loop_factories(config, item):
+    return {
+        "windows_selector": asyncio.SelectorEventLoop
+    }
 
 
 engine = create_async_engine(
