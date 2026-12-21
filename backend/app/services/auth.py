@@ -97,3 +97,19 @@ def revoke_refresh_token(
 ) -> None:
 
     refresh_token_db.revoked = True
+
+
+async def revoke_all_refresh_tokens(
+        user_id: int,
+        db: AsyncSession
+) -> None:
+
+    result = await db.execute(
+        select(RefreshTokenBase)
+        .where(RefreshTokenBase.user_id == user_id)
+    )
+
+    tokens_from_db = result.scalars().all()
+
+    for token in tokens_from_db:
+        revoke_refresh_token(token)

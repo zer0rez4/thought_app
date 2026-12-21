@@ -18,7 +18,8 @@ from app.services.user import (
 from app.services.auth import (
     generate_tokens, 
     validate_refresh_token,
-    revoke_refresh_token
+    revoke_refresh_token,
+    revoke_all_refresh_tokens
 )
 from app.services.email_token import (
     create_email_token, validate_email_token,
@@ -405,6 +406,11 @@ async def set_new_password(
     user.hashed_password = hash_password(data.new_password)
 
     invalidate_token(token=token_from_db)
+
+    await revoke_all_refresh_tokens(
+        user_id = user.id,
+        db = db
+    )
 
     await db.commit()
 
