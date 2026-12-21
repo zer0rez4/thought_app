@@ -549,7 +549,7 @@ async def test_request_account_restore_activated_account(
     assert response.status_code == 409
     assert response.json()['detail'] == 'account is already active'
     
-    send_mock.assert_now_awaited()
+    send_mock.assert_not_awaited()
 
     result = await db.execute(
         select(EmailTokenBase).where(

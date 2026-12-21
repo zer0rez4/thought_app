@@ -3,7 +3,7 @@ import pytest
 from sqlalchemy import select
 from datetime import datetime, timedelta, timezone
 
-from app.database.models import EmailTokenBase
+from app.database.models import EmailTokenBase, RefreshTokenBase
 from app.core.settings import settings
 from app.core.security import verify_password, hash_token
 from app.services.user import get_user_by_email
@@ -798,10 +798,23 @@ async def test_set_new_password_success(
         user_from_db.hashed_password,
     )
 
+    result = await db.execute(
+        select(RefreshTokenBase)
+        .where(RefreshTokenBase.user_id == user.id)
+    )
+
+    refresh_tokens = result.scalars().all()
+
+    assert refresh_tokens
+
+    for token in refresh_tokens:
+        assert token.revoked is True
+
 
 @pytest.mark.asyncio
 async def test_set_new_password_same_password(
     client,
+    db,
     email_sender_mock,
     authenticated_user
 ):
@@ -810,7 +823,8 @@ async def test_set_new_password_same_password(
             "app.api.auth.send_reset_password_email"
     )
     
-    await authenticated_user()
+    user_data = await authenticated_user()
+    user = user_data['user']
 
     await send_reset_password_email(client)
 
@@ -821,3 +835,64 @@ async def test_set_new_password_same_password(
 
     assert response.status_code == 400
     assert response.json()['detail'] == "New password must be different from the current password"
+
+    result = await db.execute(
+        select(RefreshTokenBase)
+        .where(RefreshTokenBase.user_id == user.id)
+    )
+
+    refresh_tokens = result.scalars().all()
+
+    assert refresh_tokens
+
+    for token in refresh_tokens:
+        assert token.revoked is False
+
+
+@pytest.mark.asyncio
+async def test_set_new_password_does_not_revoke_other_users_tokens(
+    client,
+    db,
+    email_sender_mock,
+    authenticated_user
+):
+    send_mock = email_sender_mock(
+        "app.api.auth.send_reset_password_email"
+    )
+
+    user_data_1 = await authenticated_user()
+    user_data_2 = await authenticated_user(email='test2@gmail.com', name='Test2')
+
+    user_1 = user_data_1['user']
+    user_2 = user_data_2['user']
+
+    await send_reset_password_email(client)
+
+    send_mock.assert_awaited_once()
+    token = send_mock.await_args.kwargs["token"]
+
+    response = await set_new_password(client, token, 'new_password')
+
+    assert response.status_code == 200
+
+    result = await db.execute(
+        select(RefreshTokenBase)
+        .where(RefreshTokenBase.user_id == user_1.id)
+    )
+    user_1_tokens = result.scalars().all()
+
+    result = await db.execute(
+        select(RefreshTokenBase)
+        .where(RefreshTokenBase.user_id == user_2.id)
+    )
+    user_2_tokens = result.scalars().all()
+
+    assert user_1_tokens
+    assert user_2_tokens
+
+    for token in user_1_tokens:
+        assert token.revoked is True
+
+    for token in user_2_tokens:
+        assert token.revoked is False
+
