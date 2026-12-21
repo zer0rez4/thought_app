@@ -1,0 +1,179 @@
+
+/* =========================================================
+   USER PROFILE PAGE
+   ========================================================= */
+
+.user-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    width: min(600px, calc(100% - 32px));
+    margin: 80px auto;
+}
+
+
+/* =========================================================
+   USER INFO CARD
+   ========================================================= */
+
+.user-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    padding: 28px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+}
+
+.user-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 72px;
+    height: 72px;
+
+    background: var(--color-surface-secondary);
+    border-radius: 16px;
+
+    color: var(--color-text);
+}
+
+.user-profile-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+}
+
+.user-profile-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: 24px;
+    font-weight: 500;
+
+    overflow-wrap: anywhere;
+}
+
+.user-profile-header p {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   USER THOUGHTS
+   ========================================================= */
+
+.user-thoughts {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.user-thoughts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.user-thoughts-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: 20px;
+    font-weight: 500;
+}
+
+
+/* Loading / Error / Empty */
+
+#user-thoughts-loading,
+#user-thoughts-error,
+#user-thoughts-empty {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#user-thoughts-error {
+    color: var(--color-error);
+}
+
+
+/* Thoughts list */
+
+#user-thoughts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+
+/* Load more button */
+
+#user-thoughts-load-more-btn {
+    width: 100%;
+    padding: 14px 18px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+
+    color: var(--color-text);
+    font: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+}
+
+#user-thoughts-load-more-btn:hover {
+    background: var(--color-surface-secondary);
+    border-color: var(--color-primary);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 600px) {
+    .user-profile {
+        margin: 40px auto;
+        gap: 24px;
+    }
+
+    .user-profile-card {
+        padding: 20px;
+        gap: 16px;
+    }
+
+    .user-profile-avatar {
+        width: 56px;
+        height: 56px;
+    }
+
+    .user-profile-header h2 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 480px) {
+    .user-thoughts-header h2 {
+        font-size: 18px;
+    }
+}
