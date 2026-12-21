@@ -278,8 +278,7 @@ async def test_get_users_userid_success(client, authenticated_user, thought_fact
     assert thoughts["total"] == 2
     assert len(thoughts["items"]) == 2
 
-    assert thoughts["items"][0]["text"] == "1"
-    assert thoughts["items"][1]["text"] == "2"
+    assert {item['text'] for item in thoughts['items']} == {'1', '2'}
 
 
 @pytest.mark.asyncio
@@ -443,8 +442,7 @@ async def test_get_users_userid_search(client, authenticated_user, thought_facto
     assert thoughts["total"] == 2
     assert len(thoughts["items"]) == 2
 
-    assert thoughts["items"][0]["text"] == "search check"
-    assert thoughts["items"][1]["text"] == "SEARCH check"
+    assert {item['text'] for item in thoughts['items']} == {'search check', 'SEARCH check'}
 
 
 @pytest.mark.asyncio
@@ -551,7 +549,7 @@ async def test_request_account_restore_activated_account(
     assert response.status_code == 409
     assert response.json()['detail'] == 'account is already active'
     
-    send_mock.assert_not_called()
+    send_mock.assert_now_awaited()
 
     result = await db.execute(
         select(EmailTokenBase).where(

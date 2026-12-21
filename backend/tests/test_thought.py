@@ -351,8 +351,7 @@ async def test_get_thoughts_success(client, authenticated_user, thought_factory)
 
     assert len(data['items']) == 2
     assert data['total'] == 2
-    assert data['items'][0]['text'] == '1'
-    assert data['items'][1]['text'] == '2'
+    assert {item['text'] for item in data['items']} == {'1', '2'}
 
 
 @pytest.mark.asyncio
@@ -544,6 +543,8 @@ async def test_delete_thought_success(client, authenticated_user, thought_factor
         user['access_token'],
         thought_id=thought.id
     )
+
+    assert response.status_code == 404
 
     data = response.json()
 

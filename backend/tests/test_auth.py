@@ -702,7 +702,7 @@ async def test_reset_password_user_not_found(
 
 
 @pytest.mark.asyncio
-async def test_rest_password_cooldown(
+async def test_reset_password_cooldown(
     client,
     email_sender_mock,
     authenticated_user
