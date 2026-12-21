@@ -161,7 +161,7 @@ docker compose down -v
 
 ## 🧪 Testing
 
-The project contains 97 automated tests covering authentication, users and thoughts.
+The project contains 98 automated tests covering authentication, users and thoughts.
 
 Tests use pytest, pytest-asyncio, HTTPX AsyncClient and an asynchronous SQLAlchemy session.
 
