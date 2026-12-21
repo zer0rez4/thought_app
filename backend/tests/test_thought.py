@@ -158,6 +158,27 @@ async def test_get_random_thought_with_deleted_user(client, authenticated_user, 
     assert data["is_public"] is True
 
 
+@pytest.mark.asyncio
+async def test_get_random_thought_with_private_profile(
+    client,
+    authenticated_user,
+    thought_factory
+):
+    user = await authenticated_user(is_private=True)
+
+    await thought_factory(
+        author_id=user['user'].id,
+        is_public=True
+    )
+
+    response = await client.get("/thoughts/random")
+
+    assert response.status_code == 404
+
+    data = response.json()
+
+    assert data['detail'] == 'No available public thoughts'
+
 # ---------- GET THOUGHTS/MY ----------
 @pytest.mark.asyncio
 async def test_get_thoughts_my_success(client, authenticated_user, thought_factory):

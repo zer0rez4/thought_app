@@ -8,6 +8,7 @@ async def create_user_in_db(
     email=DEFAULT_USER["email"], 
     password=DEFAULT_USER["password"], 
     name=DEFAULT_USER["name"],
+    is_private=False,
     email_verified=True
 ):
 
@@ -15,7 +16,8 @@ async def create_user_in_db(
         email = email,
         hashed_password = hash_password(password),
         name = name,
-        email_verified=email_verified
+        is_private = is_private,
+        email_verified = email_verified
     )
 
     db.add(user)

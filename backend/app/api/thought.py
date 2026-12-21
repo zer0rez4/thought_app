@@ -53,8 +53,12 @@ async def thought_create(
 async def random_thought(db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(ThoughtBase)
+        .join(ThoughtBase.author)
         .options(selectinload(ThoughtBase.author))
-        .where(ThoughtBase.is_public.is_(True))
+        .where(
+            ThoughtBase.is_public.is_(True),
+            UserBase.is_private.is_(False)
+        )
         .order_by(func.random())
         .limit(1)
     )
