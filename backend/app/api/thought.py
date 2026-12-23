@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status, HTTPException, Response, Depends, Query
-from sqlalchemy import or_, select, func
+from sqlalchemy import or_, select, func, and_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -135,10 +135,14 @@ async def get_thoughts(
 
     query = (
         select(ThoughtBase)
+        .join(ThoughtBase.author)
         .options(selectinload(ThoughtBase.author))
         .where(
             or_(
-                ThoughtBase.is_public.is_(True),
+                and_(
+                    ThoughtBase.is_public.is_(True),
+                    UserBase.is_private.is_(False)
+                ),
                 ThoughtBase.author_id == user.id
             )
         )

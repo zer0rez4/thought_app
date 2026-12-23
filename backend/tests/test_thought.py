@@ -418,6 +418,31 @@ async def test_get_thoughts_no_thoughts(client, authenticated_user):
 
     assert len(data['items']) == 0
     assert data['total'] == 0
+
+
+@pytest.mark.asyncio
+async def test_get_thoughts_excludes_private_profile(client, authenticated_user, thought_factory):
+    user_data_1 = await authenticated_user()
+    user_data_2 = await authenticated_user(email='Test2@gmail.com', name='test2', is_private=True)
+
+    user_1 = user_data_1['user']
+    user_2 = user_data_2['user']
+
+    await thought_factory(user_1.id)
+    await thought_factory(user_2.id)
+
+    response = await get_thoughts(
+        client,
+        user_data_1['access_token']
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data['items']) == 1
+    assert data['total'] == 1
+    assert data['items'][0]['author_id'] == user_1.id
     
 
 # ---------- PATCH THOUGHTS/{THOUGHT_ID} ----------

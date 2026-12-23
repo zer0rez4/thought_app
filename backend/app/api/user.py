@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status, HTTPException, Depends, Query
-from sqlalchemy import and_, select, false
+from sqlalchemy import and_, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,7 +15,7 @@ from app.database.database import get_db
 from app.database.models import UserBase, ThoughtBase
 from app.services.user import (
     get_user_by_id, restore_user,
-    get_user_by_email
+    get_user_by_email, check_user_active
 )
 from app.services.thought import (
     build_thought_list_response, 
@@ -182,25 +182,29 @@ async def get_user(
 
     searched_user = await get_user_by_id(db=db, user_id=user_id)
 
+    if (
+        (not searched_user.is_active) or (searched_user.is_private and searched_user.id != user.id)
+    ):
+        return UserProfileResponse(
+            name = 'deleted user' if not searched_user.is_active else searched_user.name,
+            is_private = True,
+            thoughts = build_thought_list_response(
+                thoughts_list=[],
+                total=0,
+                limit=limit,
+                offset=offset
+            )
+        )
+
     query = (
         select(ThoughtBase)
         .options(selectinload(ThoughtBase.author))
+        .where(ThoughtBase.author_id == searched_user.id)
     )
 
-    if searched_user.id == user.id:
+    if searched_user.id != user.id:
         query = query.where(
-            ThoughtBase.author_id == searched_user.id
-        )
-
-    elif searched_user.is_private:
-        query = query.where(false())
-
-    else:
-        query = query.where(
-            and_(
-                ThoughtBase.author_id == searched_user.id,
-                ThoughtBase.is_public.is_(True)
-            )
+            ThoughtBase.is_public.is_(True)
         )
     
     query = apply_search(query, search)
@@ -220,7 +224,7 @@ async def get_user(
     )
 
     return UserProfileResponse(
-        name = searched_user.name,
-        is_private= searched_user.is_private,
-        thoughts = thought_list
+        name=searched_user.name,
+        is_private=searched_user.is_private,
+        thoughts=thought_list
     )

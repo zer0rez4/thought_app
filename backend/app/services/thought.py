@@ -33,7 +33,7 @@ def check_thought_read_access(
         thought: ThoughtBase,
         user: UserBase
 ) -> None:
-    if not thought.is_public and thought.author_id != user.id:
+    if (not thought.is_public or thought.author.is_private) and thought.author_id != user.id:
         raise HTTPException(
             status_code = status.HTTP_403_FORBIDDEN,
             detail = 'user has no rights'
