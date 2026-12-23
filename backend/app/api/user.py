@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status, HTTPException, Depends, Query
-from sqlalchemy import and_, select
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,9 +13,10 @@ from app.schemas.response import MessageResponse
 from app.schemas.email import EmailRequest
 from app.database.database import get_db
 from app.database.models import UserBase, ThoughtBase
+from app.services.auth import revoke_all_refresh_tokens
 from app.services.user import (
     get_user_by_id, restore_user,
-    get_user_by_email, check_user_active
+    get_user_by_email
 )
 from app.services.thought import (
     build_thought_list_response, 
@@ -82,6 +83,9 @@ async def delete_user(
 ):
     
     user.is_active = False
+
+    revoke_all_refresh_tokens(user.id)
+
     await db.commit()
 
 
