@@ -31,10 +31,12 @@ from app.services.email_token import (
 from app.services.email import send_restore_email
 
 
-router = APIRouter()
+router = APIRouter(
+    prefix='/users'
+)
 
 
-@router.get('/users/me', tags=['users', 'me'], response_model=UserResponse)
+@router.get('/me', tags=['users', 'me'], response_model=UserResponse)
 def get_user_me(
     user: UserBase = Depends(get_current_user)
     ):
@@ -47,7 +49,7 @@ def get_user_me(
     )
 
 
-@router.patch('/users/me', tags=['users', 'me'], response_model=UserResponse)
+@router.patch('/me', tags=['users', 'me'], response_model=UserResponse)
 async def user_update(
     user_update: UserUpdate,
     user: UserBase = Depends(get_current_user), 
@@ -73,7 +75,7 @@ async def user_update(
 
 
 @router.delete(
-        '/users/me', 
+        '/me', 
         tags=['users', 'me'],
         status_code=status.HTTP_204_NO_CONTENT
 )
@@ -93,7 +95,7 @@ async def delete_user(
 
 
 @router.post(
-        '/users/restore', 
+        '/restore', 
         tags=['users', 'restore'],
         response_model=MessageResponse,
         status_code=status.HTTP_200_OK
@@ -147,7 +149,7 @@ async def request_account_restore(
 
 
 @router.get(
-        '/users/restore',
+        '/restore',
         tags=['users', 'restore'],
         response_model=MessageResponse,
         status_code=status.HTTP_200_OK
@@ -177,7 +179,7 @@ async def confirm_restore_user(
     )
 
 
-@router.get('/users/{user_id}', tags=['users'], response_model=UserProfileResponse)
+@router.get('/{user_id}', tags=['users'], response_model=UserProfileResponse)
 async def get_user(
     user_id: int,
     user: UserBase = Depends(get_current_user),
