@@ -84,7 +84,10 @@ async def delete_user(
     
     user.is_active = False
 
-    revoke_all_refresh_tokens(user.id)
+    await revoke_all_refresh_tokens(
+        user_id=user.id, 
+        db=db
+    )
 
     await db.commit()
 
