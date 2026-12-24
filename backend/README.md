@@ -161,9 +161,19 @@ docker compose down -v
 
 ## 🧪 Testing
 
-The project contains 99 automated tests covering authentication, users and thoughts.
+The backend includes an automated test suite built with
+pytest, pytest-asyncio, HTTPX and SQLAlchemy.
 
-Tests use pytest, pytest-asyncio, HTTPX AsyncClient and an asynchronous SQLAlchemy session.
+The test suite covers:
+
+- Authentication and authorization
+- Access and refresh token lifecycle
+- Email verification and password recovery
+- Account deletion and restoration
+- Profile privacy and access control
+- Thought creation, retrieval, updating and deletion
+- Search and pagination
+- Request validation and error handling
 
 Run the following commands from the `backend/` directory:
 
