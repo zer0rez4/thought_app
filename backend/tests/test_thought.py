@@ -279,13 +279,33 @@ async def test_get_thoughts_thoughtid_wrong_id(client, authenticated_user):
 
 
 @pytest.mark.asyncio
-async def test_get_thoughts_thoughtid_private_thought(client, authenticated_user, thought_factory):
-    user_1 = await authenticated_user()
+@pytest.mark.parametrize(
+    'is_private, is_public',
+    [
+        (False, False),
+        (True, True),
+        (True, False),
+    ],
+    ids=[
+        'public-profile-private-thought',
+        'private-profile-public-thought',
+        'private-profile-private-thought',
+    ]
+)
+async def test_get_thought_by_id_access_denied(
+    client, 
+    authenticated_user,
+    user_factory,
+    thought_factory,
+    is_private,
+    is_public
+):
+    user_1 = await user_factory(is_private=is_private)
     user_2 = await authenticated_user(email='test2@gmail.com', name='Test2')
 
     thought = await thought_factory(
-        author_id = user_1['user'].id,
-        is_public = False
+        author_id=user_1.id,
+        is_public=is_public
     )
 
     response = await get_thought(
@@ -443,7 +463,60 @@ async def test_get_thoughts_excludes_private_profile(client, authenticated_user,
     assert len(data['items']) == 1
     assert data['total'] == 1
     assert data['items'][0]['author_id'] == user_1.id
-    
+
+
+@pytest.mark.asyncio
+async def test_search_thoughts_excludes_private_profile(
+    client,
+    authenticated_user,
+    user_factory,
+    thought_factory
+):
+    user_1 = await user_factory()
+    user_2 = await user_factory(
+        email='test2@gmail.com',
+        name='test2',
+        is_private=True
+    )
+    user_3 = await authenticated_user(
+        email='test3@gmail.com',
+        name='test3'
+    )
+
+    expected_thought = await thought_factory(
+        author_id=user_1.id,
+        text='search 1',
+        is_public=True
+    )
+    await thought_factory(
+        author_id=user_2.id,
+        text='search 2',
+        is_public=True
+    )
+    await thought_factory(
+        author_id=user_3['user'].id,
+        text='abc',
+        is_public=True
+    )
+
+    response = await get_thoughts(
+        client,
+        user_3['access_token'],
+        search='search'
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+    thoughts = data['items']
+
+    assert data['total'] == 1
+    assert data['has_next'] is False
+    assert len(thoughts) == 1
+
+    assert thoughts[0]['id'] == expected_thought.id
+    assert thoughts[0]['author_id'] == user_1.id
+    assert thoughts[0]['text'] == 'search 1'
 
 # ---------- PATCH THOUGHTS/{THOUGHT_ID} ----------
 @pytest.mark.asyncio

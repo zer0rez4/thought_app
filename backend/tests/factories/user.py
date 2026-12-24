@@ -1,23 +1,25 @@
 from app.database.models import UserBase
 from app.core.security import hash_password
 
-from tests.helpers.data import DEFAULT_USER
+from tests.helpers.data import DEFAULT_DB_USER
 
 async def create_user_in_db(
     db, 
-    email=DEFAULT_USER["email"], 
-    password=DEFAULT_USER["password"], 
-    name=DEFAULT_USER["name"],
-    is_private=False,
-    email_verified=True
+    email: str = DEFAULT_DB_USER["email"], 
+    password: str = DEFAULT_DB_USER["password"], 
+    name: str = DEFAULT_DB_USER["name"],
+    is_private: bool = DEFAULT_DB_USER['is_private'],
+    is_active: bool = DEFAULT_DB_USER['is_active'],
+    email_verified: bool = DEFAULT_DB_USER['email_verified']
 ):
 
     user = UserBase(
-        email = email,
-        hashed_password = hash_password(password),
-        name = name,
-        is_private = is_private,
-        email_verified = email_verified
+        email=email,
+        hashed_password=hash_password(password),
+        name=name,
+        is_private=is_private,
+        is_active=is_active,
+        email_verified=email_verified
     )
 
     db.add(user)

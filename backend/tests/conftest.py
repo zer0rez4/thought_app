@@ -80,10 +80,18 @@ async def client(db):
     app.dependency_overrides.clear()
 
 
-@pytest_asyncio.fixture
-def authenticated_user(db):
+@pytest.fixture
+def user_factory(db):
     async def factory(**kwargs):
-        user = await create_user_in_db(db, **kwargs)
+        return await create_user_in_db(db, **kwargs)
+    return factory
+
+
+@pytest.fixture
+def authenticated_user(db, user_factory):
+    async def factory(**kwargs):
+        user = await user_factory(**kwargs)
+
         tokens = generate_tokens(user.id, db)
 
         await db.commit()
@@ -93,10 +101,11 @@ def authenticated_user(db):
             'access_token': tokens.access_token,
             'refresh_token': tokens.refresh_token
         }
+
     return factory
 
 
-@pytest_asyncio.fixture
+@pytest.fixture
 def thought_factory(db):
     async def factory(author_id, **kwargs):
         return await create_thought_in_db(db, author_id, **kwargs)

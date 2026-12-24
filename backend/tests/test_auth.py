@@ -18,7 +18,8 @@ from tests.helpers.requests import (
     logout_all_user,
     send_reset_password_email,
     resend_send_reset_password_email,
-    set_new_password
+    set_new_password,
+    delete_user
 )
 from tests.helpers.assertions import (
     assert_tokens,
@@ -462,10 +463,7 @@ async def test_login_unknown_user(client):
 async def test_login_deleted_user(client, authenticated_user):
     user_data = await authenticated_user()
     
-    delete_response = await client.delete(
-        '/users/me', 
-        headers=auth_headers(user_data['access_token'])
-        )
+    delete_response = await delete_user(client, user_data['access_token'])
 
     assert delete_response.status_code == 204
 

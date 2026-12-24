@@ -330,14 +330,11 @@ async def test_get_users_userid_private_account(client, authenticated_user):
 
 
 @pytest.mark.asyncio
-async def test_get_users_userid_private_account_owner(client, authenticated_user):
-    user = await authenticated_user()
+async def test_get_users_userid_private_account_owner(client, authenticated_user, thought_factory):
+    user = await authenticated_user(is_private=True)
 
-    await update_user(
-        client,
-        user['access_token'],
-        is_private=True
-    )
+    public_thought = await thought_factory(user['user'].id, text='1', is_public=True)
+    private_thought = await thought_factory(user['user'].id, text='2', is_public=False)
 
     response = await get_user(
         client,
@@ -346,6 +343,14 @@ async def test_get_users_userid_private_account_owner(client, authenticated_user
     )
 
     assert response.status_code == 200
+
+    data = response.json()
+
+    assert data['name'] == user['user'].name
+    assert data['is_private'] is True
+    assert len(data['thoughts']['items']) == 2
+    assert data['thoughts']['total'] == 2
+    assert {thought['id'] for thought in data['thoughts']['items']} == {public_thought.id, private_thought.id}
 
 
 @pytest.mark.asyncio
@@ -500,6 +505,35 @@ async def test_get_users_userid_pagination(client, authenticated_user, thought_f
     assert thoughts["items"][0]["id"] == created_thoughts[2].id
     assert thoughts["items"][1]["id"] == created_thoughts[3].id
     assert thoughts["has_next"] is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('is_private', [True, False])
+async def test_get_users_userid_deleted_account(client, authenticated_user, thought_factory, is_private):
+    user_1 = await authenticated_user(is_private=is_private)
+    user_2 = await authenticated_user(email='test2@gmail.com', name='Test2')
+
+    await thought_factory(user_1['user'].id, is_public=True)
+    await thought_factory(user_1['user'].id, is_public=False)
+
+    delete_response = await delete_user(client, user_1['access_token'])
+
+    assert delete_response.status_code == 204
+
+    response = await get_user(client, user_2['access_token'], user_1['user'].id)
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data['name'] == 'deleted user'
+    assert data['is_private'] is True
+
+    thoughts = data['thoughts']
+
+    assert thoughts['items'] == []
+    assert thoughts['total'] == 0
+    assert thoughts['has_next'] is False
 
 
 # ---------- REQUEST_ACCOUNT_RESTORE ----------
