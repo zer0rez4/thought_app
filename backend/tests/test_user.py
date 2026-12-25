@@ -2,7 +2,7 @@ import pytest
 
 from sqlalchemy import select
 
-from app.database.models import UserBase, EmailTokenBase
+from app.database.models import UserBase, EmailTokenBase, RefreshTokenBase
 from app.services.user import get_user_by_email
 
 from tests.helpers.data import DEFAULT_USER
@@ -248,6 +248,37 @@ async def test_delete_user_login_after_delete(client, authenticated_user):
     assert response.status_code == 403
     assert response.json()['detail'] == 'account is deleted'
 
+
+@pytest.mark.asyncio
+async def test_delete_user_revokes_all_refresh_tokens(client, db, authenticated_user):
+    user_1 = await authenticated_user()
+
+    login_response = await login_user(client)
+
+    assert login_response.status_code == 200
+
+    user_2 = await authenticated_user(email='Test2@gmail.com', name='Test2')
+
+    response = await delete_user(client, user_1['access_token'])
+
+    assert response.status_code == 204
+
+    result_1 = await db.execute(
+        select(RefreshTokenBase)
+        .where(RefreshTokenBase.user_id == user_1['user'].id)
+    )
+    tokens_from_db_1 = result_1.scalars().all()
+    
+    result_2 = await db.execute(
+        select(RefreshTokenBase)
+        .where(RefreshTokenBase.user_id == user_2['user'].id)
+    )
+    tokens_from_db_2 = result_2.scalar_one()
+
+    assert len(tokens_from_db_1) == 2
+    assert all(token.revoked is True for token in tokens_from_db_1)
+
+    assert tokens_from_db_2.revoked is False
 
 # ---------- GET USERS/{USER_ID} ----------
 @pytest.mark.asyncio
