@@ -66,8 +66,8 @@ async def test_users_me_deleted_user(client, authenticated_user):
 
     response = await get_users_me(client, user['access_token'])
 
-    assert response.status_code == 403
-    assert response.json()['detail'] == 'account is deleted'
+    assert response.status_code == 401
+    assert response.json()['detail'] == 'session is no longer valid'
 
 
 @pytest.mark.asyncio
@@ -86,6 +86,16 @@ async def test_users_me_without_authorization(client):
 
     assert response.status_code == 401
     assert response.json()['detail'] == 'Not authenticated'
+
+
+@pytest.mark.asyncio
+async def test_users_me_inactive_user(client, authenticated_user):
+    user = await authenticated_user(is_active=False)
+
+    response = await get_users_me(client, user['access_token'])
+
+    assert response.status_code == 403
+    assert response.json()['detail'] == 'account is deleted'
 
 
 # ---------- PATCH USERS/ME ----------
@@ -233,8 +243,8 @@ async def test_delete_user_already_deleted(client, authenticated_user):
 
     response = await delete_user(client, user['access_token'])
 
-    assert response.status_code == 403
-    assert response.json()["detail"] == "account is deleted"
+    assert response.status_code == 401
+    assert response.json()["detail"] == 'session is no longer valid'
 
 
 @pytest.mark.asyncio
@@ -639,9 +649,11 @@ async def test_confirm_restore_user_success(
     user_data = await authenticated_user()
     user = user_data['user']
 
-    user.is_active = False
+    initial_session_version = user.session_version
 
-    await db.flush()
+    delete_response = await delete_user(client, user_data['access_token'])
+
+    assert delete_response.status_code == 204
 
     send_mock = email_sender_mock(
         "app.api.user.send_restore_email"
@@ -650,16 +662,39 @@ async def test_confirm_restore_user_success(
     await send_account_restore_request(client, user.email)
 
     send_mock.assert_awaited_once()
-    token = send_mock.await_args.kwargs["token"]
+    restore_token = send_mock.await_args.kwargs["token"]
 
-    response = await client.get(
+    restore_response = await client.get(
         "/users/restore",
-        params={"token": token}
+        params={"token": restore_token}
     )
 
-    assert response.status_code == 200
-    assert response.json()['detail'] == 'Account is restored'
+    assert restore_response.status_code == 200
+    assert restore_response.json()['detail'] == 'Account is restored'
 
     user_from_db = await get_user_by_email(db, user.email)
 
     assert user_from_db.is_active is True
+    assert user_from_db.session_version == initial_session_version + 1
+
+    refresh_user_response = await refresh_user(client, user_data['refresh_token'])
+
+    assert refresh_user_response.status_code == 403
+    assert refresh_user_response.json()['detail'] == 'token is inactive'
+
+    get_users_me_response = await get_users_me(client, user_data['access_token'])
+
+    assert get_users_me_response.status_code == 401
+    assert get_users_me_response.json()['detail'] == 'session is no longer valid'
+
+    login_response = await login_user(client)
+
+    new_access_token = login_response.json()['access_token']
+
+    response = await get_users_me(client, new_access_token)
+
+    assert response.status_code == 200
+
+
+
+    

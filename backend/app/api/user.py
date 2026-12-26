@@ -13,7 +13,7 @@ from app.schemas.response import MessageResponse
 from app.schemas.email import EmailRequest
 from app.database.database import get_db
 from app.database.models import UserBase, ThoughtBase
-from app.services.auth import revoke_all_refresh_tokens
+from app.services.auth import invalidate_all_sessions
 from app.services.user import (
     get_user_by_id, restore_user,
     get_user_by_email
@@ -86,7 +86,7 @@ async def delete_user(
     
     user.is_active = False
 
-    await revoke_all_refresh_tokens(
+    await invalidate_all_sessions(
         user_id=user.id, 
         db=db
     )

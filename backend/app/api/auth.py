@@ -19,7 +19,7 @@ from app.services.auth import (
     generate_tokens, 
     validate_refresh_token,
     revoke_refresh_token,
-    revoke_all_refresh_tokens
+    invalidate_all_sessions
 )
 from app.services.email_token import (
     create_email_token, validate_email_token,
@@ -211,7 +211,7 @@ async def login(
     check_user_verified_email(user=log_user)
 
     token_response = generate_tokens(
-        user_id=log_user.id,
+        user=log_user,
         db=db
     )
 
@@ -226,13 +226,13 @@ async def refresh(
     db: AsyncSession = Depends(get_db)
 ):
 
-    user_id, refresh_token_db = await validate_refresh_token(
+    user, refresh_token_db = await validate_refresh_token(
         token=token.refresh_token,
         db=db
     )
 
     tokens = generate_tokens(
-        user_id=user_id,
+        user=user,
         db=db
     )
 
@@ -269,14 +269,7 @@ async def logout_all(
     db: AsyncSession = Depends(get_db)
 ):
 
-    await db.execute(
-        update(RefreshTokenBase)
-        .where(
-            RefreshTokenBase.user_id == user.id,
-            RefreshTokenBase.revoked.is_(False)
-        )
-        .values(revoked=True)
-    )   
+    await invalidate_all_sessions(user.id, db)
 
     await db.commit()
 
@@ -407,7 +400,7 @@ async def set_new_password(
 
     invalidate_token(token=token_from_db)
 
-    await revoke_all_refresh_tokens(
+    await invalidate_all_sessions(
         user_id = user.id,
         db = db
     )

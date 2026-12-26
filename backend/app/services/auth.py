@@ -1,20 +1,24 @@
 from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.settings import settings
 from app.core.jwt import create_access_token, create_refresh_token, decode_token
 from app.core.security import hash_token
-from app.database.models import RefreshTokenBase
+from app.database.models import RefreshTokenBase, UserBase
 from app.schemas.token import TokenResponse
+from app.services.user import check_user_active, check_user_verified_email
 
 
 def generate_tokens(
-        user_id: int,
+        user: UserBase,
         db: AsyncSession
 ) -> TokenResponse:
-    to_encode = {'sub': str(user_id)}
+    to_encode = {
+        'sub': str(user.id),
+        'session_version': user.session_version
+    }
 
     access_expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     refresh_expire = datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
@@ -30,7 +34,7 @@ def generate_tokens(
     )
 
     refresh_token_db = RefreshTokenBase(
-        user_id=user_id,
+        user_id=user.id,
         hashed_token=hash_token(refresh_token),
         expires_at=refresh_expire,
     )
@@ -46,7 +50,7 @@ def generate_tokens(
 async def validate_refresh_token(
         token: str,
         db: AsyncSession,
-) -> tuple[int, RefreshTokenBase]:
+) -> tuple[UserBase, RefreshTokenBase]:
     
     payload = decode_token(token)
 
@@ -63,17 +67,25 @@ async def validate_refresh_token(
         )
 
     result = await db.execute(
-        select(RefreshTokenBase)
-        .where(RefreshTokenBase.hashed_token == hash_token(token))
+        select(RefreshTokenBase, UserBase)
+        .join(
+            UserBase,
+            RefreshTokenBase.user_id == UserBase.id
+        )
+        .where(
+            RefreshTokenBase.hashed_token == hash_token(token)
+        )
     )
 
-    refresh_token_db = result.scalar_one_or_none()
+    row = result.one_or_none()
 
-    if refresh_token_db is None:
+    if row is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="invalid refresh token"
+            detail='invalid refresh token'
         )
+
+    refresh_token_db, user = row
 
     if refresh_token_db.revoked:
         raise HTTPException(
@@ -81,15 +93,28 @@ async def validate_refresh_token(
             detail='token is inactive'
         )
 
-    user_id = payload.get('sub')
-
-    if user_id is None:
+    if payload.get('sub') != str(user.id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail='invalid token'
         )
 
-    return user_id, refresh_token_db
+    check_session_version(user, payload.get('session_version'))
+    check_user_verified_email(user=user)
+    check_user_active(user=user)
+
+    return user, refresh_token_db
+
+
+def check_session_version(
+    user: UserBase,
+    session_version: int | None
+) -> None:
+    if type(session_version) is not int or session_version != user.session_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail='session is no longer valid'
+        )
 
 
 def revoke_refresh_token(
@@ -99,17 +124,26 @@ def revoke_refresh_token(
     refresh_token_db.revoked = True
 
 
-async def revoke_all_refresh_tokens(
+async def invalidate_all_sessions(
         user_id: int,
         db: AsyncSession
 ) -> None:
 
-    result = await db.execute(
-        select(RefreshTokenBase)
-        .where(RefreshTokenBase.user_id == user_id)
+    await db.execute(
+        update(UserBase)
+        .where(UserBase.id == user_id)
+        .values(
+            session_version=UserBase.session_version + 1
+        )
     )
 
-    tokens_from_db = result.scalars().all()
-
-    for token in tokens_from_db:
-        revoke_refresh_token(token)
+    await db.execute(
+        update(RefreshTokenBase)
+        .where(
+            RefreshTokenBase.user_id == user_id,
+            RefreshTokenBase.revoked.is_(False)
+        )
+        .values(
+            revoked=True
+        )
+    )

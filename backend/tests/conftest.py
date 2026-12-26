@@ -92,7 +92,7 @@ def authenticated_user(db, user_factory):
     async def factory(**kwargs):
         user = await user_factory(**kwargs)
 
-        tokens = generate_tokens(user.id, db)
+        tokens = generate_tokens(user, db)
 
         await db.commit()
 

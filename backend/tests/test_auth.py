@@ -1,9 +1,9 @@
 import pytest
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from datetime import datetime, timedelta, timezone
 
-from app.database.models import EmailTokenBase, RefreshTokenBase
+from app.database.models import EmailTokenBase, RefreshTokenBase, UserBase
 from app.core.settings import settings
 from app.core.security import verify_password, hash_token
 from app.services.user import get_user_by_email
@@ -19,7 +19,8 @@ from tests.helpers.requests import (
     send_reset_password_email,
     resend_send_reset_password_email,
     set_new_password,
-    delete_user
+    delete_user,
+    get_users_me
 )
 from tests.helpers.assertions import (
     assert_tokens,
@@ -513,11 +514,11 @@ async def test_refresh_access_instead_refresh_token(client, authenticated_user):
 
 @pytest.mark.asyncio
 async def test_refresh_with_revoked_token(client, authenticated_user):
-    user_data = await authenticated_user()
+    user = await authenticated_user()
 
-    await refresh_user(client, user_data['refresh_token'])
+    await refresh_user(client, user['refresh_token'])
 
-    response = await refresh_user(client, user_data['refresh_token'])
+    response = await refresh_user(client, user['refresh_token'])
 
     assert response.status_code == 403
     assert response.json()['detail'] == 'token is inactive'
@@ -525,9 +526,9 @@ async def test_refresh_with_revoked_token(client, authenticated_user):
 
 @pytest.mark.asyncio
 async def test_refresh_unknown_refresh_token(client, db, authenticated_user):
-    user_data = await authenticated_user()
+    user = await authenticated_user()
 
-    refresh_token = user_data['refresh_token']
+    refresh_token = user['refresh_token']
 
     await delete_refresh_token_from_db(db, refresh_token)
 
@@ -539,14 +540,37 @@ async def test_refresh_unknown_refresh_token(client, db, authenticated_user):
 
 @pytest.mark.asyncio
 async def test_logout_then_refresh(client, authenticated_user):
-    user_data = await authenticated_user()
+    user = await authenticated_user()
 
-    await logout_user(client, user_data['refresh_token'])
+    await logout_user(client, user['refresh_token'])
 
-    response = await refresh_user(client, user_data['refresh_token'])
+    response = await refresh_user(client, user['refresh_token'])
 
     assert response.status_code == 403
     assert response.json()['detail'] == "token is inactive"
+
+
+@pytest.mark.asyncio
+async def test_refresh_inactive_user(client, authenticated_user):
+    user = await authenticated_user(is_active=False)
+
+    response = await refresh_user(client, user['refresh_token'])
+
+    assert response.status_code == 403
+    assert response.json()['detail'] == 'account is deleted'
+
+
+@pytest.mark.asyncio
+async def test_refresh_outdated_session_version(client, db, authenticated_user):
+    user = await authenticated_user()
+
+    user['user'].session_version += 1
+    await db.flush()
+
+    response = await refresh_user(client, user['refresh_token'])
+
+    assert response.status_code == 401
+    assert response.json()['detail'] == 'session is no longer valid'
 
 # ---------- LOGOUT ----------
 @pytest.mark.asyncio
@@ -602,28 +626,38 @@ async def test_logout_unknown_refresh_token(client, db, authenticated_user):
 # ---------- LOGOUT/ALL ----------
 @pytest.mark.asyncio
 async def test_logout_all_success(client, authenticated_user):
-    user_data = await authenticated_user()
+    user = await authenticated_user()
 
-    tokens = [
-        user_data['refresh_token'],
-        get_refresh_token(await login_user(client)),
-        get_refresh_token(await login_user(client)),
-        get_refresh_token(await login_user(client)),
-    ]
+    sessions = [{
+        'access_token': user['access_token'],
+        'refresh_token': user['refresh_token']
+    }]
+
+    for _ in range(3):
+        response = await login_user(client)
+
+        assert response.status_code == 200
+
+        sessions.append(response.json())
 
     response = await logout_all_user(
         client,
-        user_data['access_token']
+        user['access_token']
     )
 
     assert response.status_code == 204
 
-    for token in tokens:
-        response = await refresh_user(client, token)
+    for session in sessions:
+        response_refresh = await refresh_user(client, session['refresh_token'])
 
-        assert response.status_code == 403
-        assert response.json()["detail"] == "token is inactive"
+        assert response_refresh.status_code == 403
+        assert response_refresh.json()["detail"] == "token is inactive"
 
+        response_access = await get_users_me(client, session['access_token'])
+
+        assert response_access.status_code == 401
+        assert response_access.json()['detail'] == 'session is no longer valid'
+        
 
 @pytest.mark.asyncio
 async def test_logout_all_invalid_access_token(client):
@@ -775,11 +809,11 @@ async def test_set_new_password_success(
     await send_reset_password_email(client)
 
     send_mock.assert_awaited_once()
-    token = send_mock.await_args.kwargs["token"]
+    reset_token = send_mock.await_args.kwargs["token"]
 
     new_password = "new_user_password"
 
-    response = await set_new_password(client, token, new_password)
+    response = await set_new_password(client, reset_token, new_password)
 
     assert response.status_code == 200
     assert response.json()['detail'] == 'Password successfully changed'
@@ -805,8 +839,13 @@ async def test_set_new_password_success(
 
     assert refresh_tokens
 
-    for token in refresh_tokens:
-        assert token.revoked is True
+    for refresh_token in refresh_tokens:
+        assert refresh_token.revoked is True
+
+    response = await get_users_me(client, user_data['access_token'])
+
+    assert response.status_code == 401
+    assert response.json()['detail'] == 'session is no longer valid'
 
 
 @pytest.mark.asyncio
@@ -867,9 +906,9 @@ async def test_set_new_password_does_not_revoke_other_users_tokens(
     await send_reset_password_email(client)
 
     send_mock.assert_awaited_once()
-    token = send_mock.await_args.kwargs["token"]
+    reset_token = send_mock.await_args.kwargs["token"]
 
-    response = await set_new_password(client, token, 'new_password')
+    response = await set_new_password(client, reset_token, 'new_password')
 
     assert response.status_code == 200
 
@@ -894,3 +933,11 @@ async def test_set_new_password_does_not_revoke_other_users_tokens(
     for token in user_2_tokens:
         assert token.revoked is False
 
+    response = await get_users_me(client, user_data_1['access_token'])
+
+    assert response.status_code == 401
+    assert response.json()['detail'] == 'session is no longer valid'
+
+    response = await get_users_me(client, user_data_2['access_token'])
+
+    assert response.status_code == 200

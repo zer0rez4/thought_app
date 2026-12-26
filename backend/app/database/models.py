@@ -1,5 +1,13 @@
 from sqlalchemy.orm import DeclarativeBase, relationship
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
+from sqlalchemy import ( 
+    Column, 
+    Integer,
+    String,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    text
+)
 
 
 class Base(DeclarativeBase):
@@ -16,6 +24,7 @@ class UserBase(Base):
     is_private = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
     email_verified = Column(Boolean, default=False, nullable=False)
+    session_version = Column(Integer, nullable=False, server_default=text('1'))
 
     thoughts = relationship(
         'ThoughtBase', 
